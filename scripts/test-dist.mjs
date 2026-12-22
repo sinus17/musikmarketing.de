@@ -100,8 +100,13 @@ const oneLine = (n) => (n?.textContent ?? '').replace(/\s+/g, ' ');
 check('ToneDen is shown as closed', [
   ...(/ToneDen wurde am 1\. Dezember 2026 eingestellt/.test(oneLine(bodyOf('beste-linkfire-hypeddit-feature-fm-alternativen-2026'))) ? [] : ['comparison: closing missing']),
   ...[...pages].filter(([, d]) => d.querySelector('a[href*="toneden.io"]')).map(([p]) => `${p}: links to toneden.io`),
-  ...(oneLine(pages.get('/blog/toneden-alternative-song-so/')?.querySelector('.note')).includes('Nutzerdaten werden gelöscht') ? [] : ['ToneDen article: note outdated']),
+  ...(/ToneDen wurde am 1\. Dezember 2026 eingestellt/.test(oneLine(bodyOf('toneden-alternative-song-so'))) ? [] : ['ToneDen article: closing missing']),
 ]);
+
+check('no unproven song.so claims or customer quotes', [...pages].flatMap(([p, d]) => {
+  const hit = oneLine(d.querySelector('main') ?? d).match(/98 ?% ?(Tracking|Genauigkeit)|92,4 ?%|AI-Fingerprinting|AdBlock-Bypass|Event Match Quality \(EMQ\) von|ZOOM\.LIKE|WILLRYTE|Phandelic/);
+  return hit ? [`${p}: ${hit[0]}`] : [];
+}));
 
 // 3-6. Head and structure
 const all = [...pages];
