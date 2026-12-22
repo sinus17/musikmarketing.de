@@ -1,0 +1,69 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Base from '../../layouts/Base.astro';
+import { getPosts, postUrl, formatDate, lastChange, related, breadcrumbs, organization, abs, type Post } from '../../lib/site';
+
+export const getStaticPaths = (async () => {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post, more: related(post, posts) } }));
+}) satisfies GetStaticPaths;
+
+interface Props { post: Post; more: Post[] }
+const { post, more } = Astro.props;
+const d = post.data;
+const path = postUrl(post);
+const title = d.seoTitle ?? `${d.title} | Musikmarketing.de`;
+const description = d.description || d.title;
+const image = d.cover ?? '/musikmarketing.png';
+const posting = {
+  '@type': 'BlogPosting',
+  headline: d.title,
+  description,
+  image: abs(image),
+  author: { '@type': d.author === 'musikmarketing.de' ? 'Organization' : 'Person', name: d.author },
+  publisher: { '@type': 'Organization', name: organization.name, logo: organization.logo },
+  datePublished: d.published.toISOString(),
+  dateModified: lastChange(post).toISOString(),
+  mainEntityOfPage: { '@type': 'WebPage', '@id': abs(path) },
+  keywords: d.tags.join(', '),
+};
+---
+<Base
+  title={title}
+  description={description}
+  path={path}
+  ogType="article"
+  ogTitle={d.title}
+  image={image}
+  article={{ published: d.published, modified: lastChange(post), author: d.author, tags: d.tags }}
+  jsonLd={[posting, breadcrumbs(['Blog', '/blog/'], [d.title, path])]}
+>
+  <div class="page article-page">
+    <article class="container narrow">
+      <h1>{d.title}</h1>
+      {d.note && <p class="note" set:html={d.note} />}
+      <div class="meta"><span>{formatDate(d.published)}</span><span>•</span><span>{d.author}</span></div>
+      {d.tags.length > 0 && <ul class="tags">{d.tags.map((t) => <li>{t}</li>)}</ul>}
+      <div class="article-body" set:html={d.body} />
+      <div class="cta">
+        <p class="cta-title">Bereit durchzustarten?</p>
+        <p>Buche jetzt deine kostenlose Strategy-Session und erhalte einen individuellen Plan für deine Musikkarriere.</p>
+        <a class="button" href="https://swipeup-marketing.com/strategy-session" target="_blank" rel="noopener noreferrer">Jetzt kostenlose Beratung buchen</a>
+      </div>
+    </article>
+    <section class="related">
+      <div class="container">
+        <h2>Weitere Artikel zum Musikmarketing</h2>
+        <div class="grid cols-4">
+          {more.map((p) => (
+            <a class="related-card" href={postUrl(p)}>
+              <p class="title">{p.data.title}</p>
+              <p class="text">{p.data.description}</p>
+              <p class="date">{formatDate(p.data.published)}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  </div>
+</Base>

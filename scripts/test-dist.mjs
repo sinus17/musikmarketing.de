@@ -1,0 +1,194 @@
+// Checks the built site in dist/. Run after `npm run build`.
+import { toYear } from './year.mjs';
+import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { join, relative } from 'node:path';
+import { parse } from 'node-html-parser';
+import * as parse5 from 'parse5';
+import { applyEdits } from './content-edits.mjs';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const dist = join(root, 'dist');
+const SITE = 'https://musikmarketing.de';
+const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]));
+const files = walk(dist);
+const pages = new Map(); // URL path -> parsed document
+for (const f of files.filter((f) => f.endsWith('.html'))) {
+  const rel = relative(dist, f);
+  const path = rel === '404.html' ? '/404.html' : '/' + rel.replace(/index\.html$/, '');
+  pages.set(path, parse(readFileSync(f, 'utf8'), { comment: false }));
+}
+
+let failed = 0;
+function check(name, problems) {
+  if (problems.length) failed++;
+  console.log(`${problems.length ? 'FAIL' : 'ok  '} ${name}${problems.length ? ` (${problems.length})\n     ${problems.slice(0, 10).join('\n     ')}` : ''}`);
+}
+
+// 1. URLs from the baseline sitemap
+const baseline = readFileSync(join(root, 'test/sitemap-urls-2026-12-22.txt'), 'utf8').split('\n').filter(Boolean);
+const slashed = (u) => new URL(u).pathname.replace(/\/?$/, '/');
+check(`all ${baseline.length} baseline URLs exist`, baseline.length === 79 ? baseline.filter((u) => !pages.has(slashed(u))) : ['baseline list must have 79 URLs']);
+
+// 2. Article text parity with the export
+const posts = JSON.parse(readFileSync(join(root, '../relaunch-2027/baseline/posts-export-2026-12-22.json'), 'utf8'));
+// parse5 reads HTML like a browser, including recovery from unclosed tags.
+const children = (n) => n.childNodes ?? [];
+const text5 = (n) => (n.nodeName === '#text' ? n.value : children(n).map(text5).join(''));
+const YT_NOTE = 'Beim Abspielen werden Daten an Google übertragen.';
+const squash = (n) => text5(n).replace(/\s+/g, '');
+const find = (n, cls, trail = []) => {
+  if (n.attrs?.some((a) => a.name === 'class' && a.value === cls)) return { node: n, trail };
+  for (const c of children(n)) {
+    const hit = find(c, cls, [...trail, n.nodeName]);
+    if (hit) return hit;
+  }
+  return null;
+};
+const norm = (s) => s.replace(/<[^>]+>/g, '').replaceAll('&amp;', '&').replace(/\s+/g, ' ').trim().toLowerCase();
+check(`text parity of ${posts.length} articles`, posts.flatMap((p) => {
+  const doc = pages.get(`/blog/${p.slug}/`);
+  if (!doc) return [`${p.slug}: page missing`];
+  let html = p.content;
+  const h1 = html.match(/^\s*<h1[^>]*>([\s\S]*?)<\/h1>/);
+  if (h1 && norm(h1[1]) === norm(p.title)) html = html.slice(h1[0].length);
+  html = toYear(applyEdits(p.slug, html));
+  const want = squash(parse5.parseFragment(html.replace(/<iframe[\s\S]*?<\/iframe>/g, '')));
+  const full = parse5.parse(readFileSync(join(dist, 'blog', p.slug, 'index.html'), 'utf8'));
+  const body = find(full, 'article-body');
+  const got = body ? squash(body.node).replaceAll(YT_NOTE.replace(/\s+/g, ''), '') : ''; // the notice is new text
+  const cta = find(full, 'cta');
+  if (!cta || cta.trail.some((t) => /^(strong|b|em|i|a|u)$/.test(t))) return [`${p.slug}: article markup leaks out of the body`];
+  if (want === got) return doc.querySelector('h1')?.textContent.trim() === toYear(p.title).trim() ? [] : [`${p.slug}: H1 differs from title`];
+  let i = 0;
+  while (i < want.length && want[i] === got[i]) i++;
+  return [`${p.slug}: differs at ${i}: "${want.slice(i, i + 40)}" / "${got.slice(i, i + 40)}"`];
+}));
+
+const videos = [...pages].flatMap(([p, d]) => d.querySelectorAll('a[data-yt]').map((a) => [p, a]));
+check('every click-to-play video shows the data notice', videos.length
+  ? videos.filter(([, a]) => a.querySelector('.yt-note')?.textContent !== YT_NOTE).map(([p]) => p) : ['no videos found']);
+
+// Podcast episodes and YouTube videos keep their published titles.
+check('no outdated year label in titles, descriptions, headings or text', [...pages].filter(([p]) => p !== '/podcast/').flatMap(([p, d]) => {
+  const bits = [d.querySelector('title')?.textContent, ...d.querySelectorAll('meta[content]').map((m) => m.getAttribute('content')).filter((c) => !/^\d{4}-\d\d|^https?:/.test(c)), ...(d.querySelectorAll('h1,h2,h3,h4,.article-body').map((n) => n.innerHTML))];
+  return bits.filter((b) => b && toYear(b) !== b).map((b) => `${p}: ${b.replace(/<[^>]+>/g, '').slice(0, 80)}`);
+}));
+
+// Wide tables, self-links, ToneDen (closed on 1 December 2026)
+const articles = [...pages].filter(([p]) => /^\/blog\/.+/.test(p));
+check('every table scrolls in its own focusable, labelled region', [...pages].flatMap(([p, d]) =>
+  d.querySelectorAll('table').filter((t) => {
+    const w = t.parentNode;
+    return !(w.classList?.contains('table-scroll') && w.getAttribute('tabindex') === '0' && w.getAttribute('role') === 'region' && w.getAttribute('aria-label'));
+  }).map(() => p)));
+check('no article body links to itself', articles.flatMap(([p, d]) =>
+  d.querySelectorAll('.article-body a[href]').filter((a) => {
+    const url = new URL(a.getAttribute('href'), SITE + p);
+    return !url.hash && url.host === 'musikmarketing.de' && url.pathname.replace(/\/?$/, '/') === p;
+  }).map((a) => `${p}: ${a.textContent}`)));
+const bodyOf = (slug) => pages.get(`/blog/${slug}/`)?.querySelector('.article-body');
+const best = bodyOf('beste-linkfire-hypeddit-feature-fm-alternativen-2026');
+const review = bodyOf('song-so-review-smartlinks-landingpages-artists-labels');
+const oneLine = (n) => (n?.textContent ?? '').replace(/\s+/g, ' ');
+check('ToneDen is shown as closed', [
+  ...[...pages].filter(([, d]) => d.querySelector('a[href*="toneden.io"]')).map(([p]) => `${p}: links to toneden.io`),
+  ...(best?.querySelector('a[href="/blog/toneden-alternative-song-so/"]')?.textContent === 'ToneDen wurde am 1. Dezember 2026 eingestellt.' ? [] : ['comparison: closing sentence missing']),
+  ...(oneLine(best).includes('Eingestellt (1. Dezember 2026)') ? [] : ['comparison: table price cell']),
+  ...(/(Intellijend, ToneDen|ToneDen oder|ToneDen, Hypeddit\))/.test(oneLine(best).split('Wann welches Tool')[1] ?? 'ToneDen oder') ? ['comparison: still recommended'] : []),
+  ...(oneLine(review).includes('ToneDen war ein bekanntes Tool') && !/ToneDen ist |Nutzer berichten von besseren/.test(oneLine(review)) ? [] : ['review: not in past tense']),
+  ...(oneLine(pages.get('/blog/toneden-alternative-song-so/')?.querySelector('.note')).includes('Nutzerdaten werden gelöscht') ? [] : ['ToneDen article: note outdated']),
+]);
+
+// 3-6. Head and structure
+const all = [...pages];
+check('exactly one H1 per page', all.filter(([, d]) => d.querySelectorAll('h1').length !== 1).map(([p, d]) => `${p}: ${d.querySelectorAll('h1').length}`));
+for (const [label, get] of [['title', (d) => d.querySelector('title')?.textContent], ['description', (d) => d.querySelector('meta[name="description"]')?.getAttribute('content')]]) {
+  const seen = new Map();
+  check(`unique non-empty ${label}s`, all.flatMap(([p, d]) => {
+    const v = get(d)?.trim();
+    if (!v) return [`${p}: empty`];
+    if (seen.has(v)) return [`${p} = ${seen.get(v)}`];
+    seen.set(v, p);
+    return [];
+  }));
+}
+const indexable = all.filter(([p]) => p !== '/404.html');
+check('canonical and og:url equal own URL', indexable.filter(([p, d]) =>
+  d.querySelector('link[rel="canonical"]')?.getAttribute('href') !== SITE + p || d.querySelector('meta[property="og:url"]')?.getAttribute('content') !== SITE + p).map(([p]) => p));
+check('valid JSON-LD', indexable.flatMap(([p, d]) => {
+  const scripts = d.querySelectorAll('script[type="application/ld+json"]');
+  const types = [];
+  for (const s of scripts) {
+    if (s.rawText.includes('<')) return [`${p}: unescaped <`];
+    try { const o = JSON.parse(s.rawText); types.push(o['@type']); } catch (e) { return [`${p}: ${e.message}`]; }
+  }
+  const need = p === '/' ? ['Organization', 'WebSite'] : ['BreadcrumbList'];
+  if (/^\/blog\/.+/.test(p)) need.push('BlogPosting');
+  if (types.includes('FAQPage')) return [`${p}: FAQPage`];
+  return need.filter((t) => !types.includes(t)).map((t) => `${p}: ${t} missing`);
+}));
+
+// 7. Internal links, anchors, local assets
+const broken = [];
+for (const [path, doc] of all) {
+  for (const el of doc.querySelectorAll('a[href], img[src], script[src], link[href], meta[property="og:image"]')) {
+    if (el.getAttribute('rel') === 'canonical') continue;
+    let href = el.getAttribute('href') ?? el.getAttribute('src') ?? el.getAttribute('content');
+    if (/^(mailto:|tel:)/.test(href)) continue;
+    if (href.startsWith(SITE)) href = href.slice(SITE.length) || '/';
+    else if (/^(https?:)?\/\//.test(href)) {
+      if (/\/\/(www\.)?musikmarketing\.de/.test(href)) broken.push(`${path}: not https://musikmarketing.de: ${href}`);
+      continue;
+    }
+    const url = new URL(href, SITE + path);
+    const target = decodeURIComponent(url.pathname);
+    const page = pages.get(target);
+    const file = join(dist, target);
+    if (!page && !(existsSync(file) && statSync(file).isFile())) broken.push(`${path}: ${href}`);
+    else if (url.hash && page && !page.getElementById(url.hash.slice(1))) broken.push(`${path}: anchor ${href}`);
+  }
+}
+check('no broken internal link, asset or anchor', broken);
+
+// 8. Sitemap
+const sitemap = readFileSync(join(dist, 'sitemap.xml'), 'utf8');
+const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+const want = indexable.map(([p]) => SITE + p);
+check('sitemap matches the indexable pages', [...want.filter((u) => !locs.includes(u)).map((u) => 'missing ' + u), ...locs.filter((u) => !want.includes(u)).map((u) => 'extra ' + u), ...(new Set(locs).size === locs.length ? [] : ['duplicate entry'])]);
+
+// 9. Secrets, removed services, addresses
+const forbidden = [/supabase/i, /eyJ[\w-]{15,}\./, /AIza[\w-]{30}/, /\bsk-[\w-]{20,}/, /VITE_[A-Z]/, /info@musikmarketing\.de/i];
+check('no secret, supabase string or dead e-mail address in dist', files.flatMap((f) => {
+  const s = readFileSync(f, 'latin1');
+  return forbidden.filter((r) => r.test(s)).map((r) => `${relative(dist, f)}: ${r}`);
+}));
+
+// 10. Third-party requests before consent
+const external = (u) => /^\s*(https?:)?\/\//i.test(u);
+const third = [];
+for (const [path, doc] of all) {
+  for (const el of doc.querySelectorAll('script[src], img, iframe, source, video, audio, embed, object, link'))
+    for (const a of ['src', 'srcset', 'data', 'poster', 'href']) {
+      const v = el.getAttribute(a);
+      if (v && external(v) && !(el.getAttribute('rel') === 'canonical')) third.push(`${path}: <${el.rawTagName} ${a}="${v}">`);
+    }
+  for (const el of doc.querySelectorAll('[style]')) if (/url\(\s*['"]?(https?:)?\/\//i.test(el.getAttribute('style'))) third.push(`${path}: style url`);
+  for (const s of doc.querySelectorAll('script')) if (s.getAttribute('type') !== 'application/ld+json' && s.rawText.trim()) third.push(`${path}: inline script`);
+}
+for (const f of files.filter((f) => f.endsWith('.css'))) if (/url\(\s*['"]?(https?:)?\/\/|@import/i.test(readFileSync(f, 'utf8'))) third.push(relative(dist, f));
+check('no third-party request in HTML or CSS', third);
+
+// 11. Routing. Only the operator's legal pages may be external targets.
+const LEGAL = ['https://swipeup-marketing.com/impressum', 'https://swipeup-marketing.com/datenschutz'];
+check('404 page, no /admin, no SPA fallback', [
+  ...(pages.has('/404.html') ? [] : ['404.html missing']),
+  ...(files.some((f) => /^admin\b/.test(relative(dist, f))) ? ['/admin exists'] : []),
+  ...readFileSync(join(dist, '_redirects'), 'utf8').split('\n').filter((l) => l && !l.startsWith('#')).flatMap((l) => {
+    const [from, to, code] = l.trim().split(/\s+/);
+    return code === '301' && (pages.has(to) || LEGAL.includes(to)) && !pages.has(from.replace(/\/?$/, '/')) ? [] : ['bad redirect: ' + l];
+  }),
+]);
+
+console.log(failed ? `\n${failed} check(s) failed.` : `\nAll checks passed (${pages.size} pages).`);
+process.exit(failed ? 1 : 0);

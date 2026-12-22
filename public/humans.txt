@@ -6,7 +6,7 @@ Location: Germany
 Music Marketing Community
 
 /* SITE */
-Last update: 2026/01/15
+Last update: 2026/12/22
 Standards: HTML5, CSS3, JavaScript ES6+
-Components: React, TypeScript, Vite
+Components: Astro (static HTML)
 SEO: Optimized for Google & AI Crawlers

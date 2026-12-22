@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import Pager from '../components/Pager.astro';
+import episodes from '../data/podcast.json';
+import { formatDate, breadcrumbs } from '../lib/site';
+const title = 'musikmarketing.de – Der Marketing-Podcast für Artists & Labels';
+const description = 'Lerne, wie Du eine echte Fanbase aufbaust, Deine Releases erfolgreich vermarktest und mehr Tickets verkaufst. Mit Strategien aus echten Kampagnen und Einblicken von spannenden Gästen aus der Musikindustrie.';
+const perPage = 12;
+---
+<Base title={title} description={description} path="/podcast/" jsonLd={[breadcrumbs(['Podcast', '/podcast/'])]}>
+  <div class="page podcast">
+    <div class="container">
+      <h1>{title}</h1>
+      <p class="lead">{description}</p>
+      <Pager name="seite" pages={Math.ceil(episodes.length / perPage)}>
+        <div class="grid cols-3">
+          {episodes.map((e, i) => (
+            <a class="episode" href={e.link} target="_blank" rel="noopener noreferrer" data-page={Math.floor(i / perPage) + 1}>
+              <span class="play-col"><span class="play"></span></span>
+              <span class="card-body">
+                <span class="title clamp2">{e.title}</span>
+                <span class="text clamp2">{e.description}</span>
+                <span class="row"><span>{formatDate(e.publishedAt)}</span><span>{e.duration}</span></span>
+              </span>
+            </a>
+          ))}
+        </div>
+      </Pager>
+    </div>
+  </div>
+</Base>
