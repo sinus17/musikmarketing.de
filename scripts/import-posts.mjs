@@ -5,16 +5,15 @@ import { stringify } from 'yaml';
 import { parseFragment, serialize } from 'parse5';
 import { toYear } from './year.mjs';
 import { REWRITTEN, MERGED } from './rewritten.mjs';
-import { TONEDEN_SLUG, TONEDEN_NOTE, EDITS, applyEdits } from './content-edits.mjs';
+import { EDITS, EXCERPTS, noteFor, applyEdits } from './content-edits.mjs';
 
 const root = new URL('..', import.meta.url);
 const posts = JSON.parse(readFileSync(new URL('../relaunch-2027/baseline/posts-export-2026-12-22.json', root), 'utf8'));
-const slugs = new Set(posts.map((p) => p.slug));
+const slugs = new Set([...posts.map((p) => p.slug), ...REWRITTEN]);
 const out = new URL('src/content/blog/', root);
 mkdirSync(out, { recursive: true });
 
-const BEST = 'beste-linkfire-hypeddit-feature-fm-alternativen-2026';
-const REPLACE = { 'intellijend-alternative-song-so': BEST };
+const REPLACE = {};
 const PAGES = new Set(['podcast', 'musikmarketing-agentur', 'marketing-handbuch-fuer-artists']);
 const log = [];
 const csv = (v) => `"${String(v).replaceAll('"', '""')}"`;
@@ -84,14 +83,14 @@ for (const p of posts) {
   const data = {
     title: toYear(p.title),
     ...(SEO_TITLE[p.slug] && { seoTitle: SEO_TITLE[p.slug] }),
-    description: toYear(p.excerpt ?? ''),
+    description: EXCERPTS[p.slug] ?? toYear(p.excerpt ?? ''),
     author: p.author,
     published,
     ...(new Date(p.updated_at) > new Date(published) && { updated: p.updated_at }),
     created: p.created_at,
     tags: (p.tags ?? []).map(toYear),
     ...(cover && { cover: `/thumbs/yt/${cover}.jpg` }),
-    ...(p.slug === TONEDEN_SLUG && { note: TONEDEN_NOTE }),
+    ...(noteFor(p.slug) && { note: noteFor(p.slug) }),
   };
   writeFileSync(new URL(`${p.slug}.html`, out), `---\n${stringify(data, { lineWidth: 0 })}---\n${body.trim()}\n`);
 }

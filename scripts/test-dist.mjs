@@ -104,8 +104,12 @@ check('ToneDen is shown as closed', [
 ]);
 
 check('no unproven song.so claims or customer quotes', [...pages].flatMap(([p, d]) => {
-  const hit = oneLine(d.querySelector('main') ?? d).match(/98 ?% ?(Tracking|Genauigkeit)|92,4 ?%|AI-Fingerprinting|AdBlock-Bypass|Event Match Quality \(EMQ\) von|ZOOM\.LIKE|WILLRYTE|Phandelic/);
+  const hit = oneLine(d.querySelector('main') ?? d).match(/98 ?% ?(Tracking|Genauigkeit)|92,4 ?%|Fingerprinting|95 ?%\+? Genauigkeit|bypass|bessere Ad Performance|3x bessere ROAS|kostenlose Tier|29-99 ?€|AdBlock-Bypass|Event Match Quality \(EMQ\) von|ZOOM\.LIKE|WILLRYTE|Phandelic/);
   return hit ? [`${p}: ${hit[0]}`] : [];
+}));
+check('every page that names song.so in the text discloses the ownership', [...pages].filter(([p]) => p !== '/blog/').flatMap(([p, d]) => {
+  const text = oneLine(d.querySelector('main') ?? d);
+  return /song\.so/i.test(text) && !/unser(em)? eigenes? Produkt|mein(em)? eigene[ns] Produkt|song\.so gehört|song\.so und die Agentur SwipeUp gehören|geh(ört|ören) zu(sammen| Philipp)|gehört zu Philipp|eigenem Tool/i.test(text) ? [`${p}: disclosure missing`] : [];
 }));
 
 // 3-6. Head and structure
