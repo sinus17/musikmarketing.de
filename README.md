@@ -8,7 +8,6 @@ Static site built with Astro. The build needs no database, network or secret. No
 - `npm run dev` starts the local dev server.
 - `npm run build` writes the site to `dist/`.
 - `npm test` checks the built site (run `npm run build` first).
-- `npm run check:release` fails while details that only the owner can supply are missing.
 
 ## Add an article
 
@@ -34,7 +33,6 @@ Optional fields: `seoTitle`, `updated`, `cover` (local path), `note`. Wrap a tab
 needs that folder next to this repository. `npm run import:posts` rebuilds those articles from the export and
 overwrites manual edits to them; lasting corrections belong in `scripts/content-edits.mjs`.
 
-## Release check
+## Legal pages
 
-`npm run check:release` checks `CONTACT_EMAIL` and `ARBITRATION_STATEMENT` in `src/config.mjs`.
-The privacy page also needs a legal review before release.
+Imprint and privacy page live on swipeup-marketing.com. The footer and the consent banner link there.

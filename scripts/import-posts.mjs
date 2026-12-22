@@ -13,7 +13,7 @@ mkdirSync(out, { recursive: true });
 
 const BEST = 'beste-linkfire-hypeddit-feature-fm-alternativen-2026';
 const REPLACE = { 'intellijend-alternative-song-so': BEST };
-const PAGES = new Set(['podcast', 'musikmarketing-agentur', 'marketing-handbuch-fuer-artists', 'impressum', 'datenschutz']);
+const PAGES = new Set(['podcast', 'musikmarketing-agentur', 'marketing-handbuch-fuer-artists']);
 const log = [];
 const csv = (v) => `"${String(v).replaceAll('"', '""')}"`;
 

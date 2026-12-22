@@ -11,7 +11,6 @@
     "build": "astro build",
     "preview": "astro preview",
     "test": "node scripts/test-dist.mjs",
-    "check:release": "node scripts/check-release.mjs",
     "import:posts": "node scripts/import-posts.mjs",
     "import:videos": "node scripts/import-videos.mjs",
     "import:podcast": "node scripts/import-podcast.mjs"

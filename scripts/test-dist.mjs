@@ -167,13 +167,14 @@ for (const [path, doc] of all) {
 for (const f of files.filter((f) => f.endsWith('.css'))) if (/url\(\s*['"]?(https?:)?\/\/|@import/i.test(readFileSync(f, 'utf8'))) third.push(relative(dist, f));
 check('no third-party request in HTML or CSS', third);
 
-// 11. Routing
+// 11. Routing. Only the operator's legal pages may be external targets.
+const LEGAL = ['https://swipeup-marketing.com/impressum', 'https://swipeup-marketing.com/datenschutz'];
 check('404 page, no /admin, no SPA fallback', [
   ...(pages.has('/404.html') ? [] : ['404.html missing']),
   ...(files.some((f) => /^admin\b/.test(relative(dist, f))) ? ['/admin exists'] : []),
   ...readFileSync(join(dist, '_redirects'), 'utf8').split('\n').filter((l) => l && !l.startsWith('#')).flatMap((l) => {
     const [from, to, code] = l.trim().split(/\s+/);
-    return code === '301' && pages.has(to) && !pages.has(from.replace(/\/?$/, '/')) ? [] : ['bad redirect: ' + l];
+    return code === '301' && (pages.has(to) || LEGAL.includes(to)) && !pages.has(from.replace(/\/?$/, '/')) ? [] : ['bad redirect: ' + l];
   }),
 ]);
 
