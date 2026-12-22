@@ -5,6 +5,7 @@ export const REWRITTEN = new Set([
   'die-beste-meta-ads-strategie-fuer-spotify-musik-ads-2026',
   'die-besten-platzierungen-einstellungen-fuer-meta-ads-fuer-spotify',
   'hypeddit-alternative-song-so',
+  'intellijend-alternative-song-so',
   'linkfire-alternative-song-so',
   'mehr-tickets-verkaufen-mit-meta-ads-touren-konzerte-und-festivals',
   'meta-verbrennt-dein-wertvolles-budget-fuer-deine-release-kam',

@@ -12,6 +12,7 @@ const perPage = 12;
     <div class="container">
       <h1>{title}</h1>
       <p class="lead">{description}</p>
+      <p>In den Folgen kommen song.so und SwipeUp vor. Beide gehören zu Philipp Lützenburger, der diese Seite betreibt.</p>
       <Pager name="seite" pages={Math.ceil(episodes.length / perPage)}>
         <div class="grid cols-3">
           {episodes.map((e, i) => (
