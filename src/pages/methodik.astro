@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import { breadcrumbs, AUTHOR_PATH } from '../lib/site';
+---
+<Base
+  title="So entstehen unsere Artikel: Quellen, Zahlen, KI | Musikmarketing.de"
+  description="Woher die Zahlen auf musikmarketing.de kommen, wie wir sie prüfen, wofür wir KI einsetzen und welche Produkte uns selbst gehören."
+  path="/methodik/"
+  jsonLd={[breadcrumbs(['Methodik', '/methodik/'])]}
+>
+  <div class="page article-page">
+    <article class="container narrow">
+      <h1>So entstehen unsere Artikel</h1>
+      <div class="article-body">
+        <p>Unsere überarbeiteten Artikel beruhen auf Videos, in denen <a href={AUTHOR_PATH}>Philipp Lützenburger</a> eigene Kampagnen zeigt. Du erkennst sie an seinem Namen und am Datum der letzten Aktualisierung. Ältere Artikel ohne diese Angaben arbeiten wir nach und nach auf.</p>
+        <h2>Zahlen und Quellen</h2>
+        <ul>
+          <li>Ergebnisse aus Kampagnen verlinken wir mit der Stelle im Video, an der sie genannt werden. Es sind einzelne Kampagnen, keine Durchschnittswerte für alle Artists.</li>
+          <li>Angaben zu Meta, Spotify oder TikTok prüfen wir an den offiziellen Hilfeseiten. Können wir etwas dort nicht bestätigen, nennen wir den Stand des Videos.</li>
+          <li>Widersprechen sich zwei Videos, gilt in der Regel das neuere. Am Ende des Artikels steht, was sich geändert hat.</li>
+          <li>Kundinnen, Kunden und Songs nennen wir nicht mit Namen.</li>
+        </ul>
+        <h2>Einsatz von KI</h2>
+        <p>Wir nutzen KI, um die Videos auszuwerten, Texte zu entwerfen und Angaben mit den Quellen abzugleichen. Zahlen, Beispiele und Empfehlungen stammen aus den Videos oder aus den verlinkten Quellen, nicht aus der KI.</p>
+        <h2>Eigene Produkte</h2>
+        <p>musikmarketing.de, die Agentur SwipeUp Marketing und das Werkzeug song.so gehören zusammen. Wo wir eines unserer Angebote nennen, sagen wir das dazu.</p>
+        <h2>Fehler gefunden?</h2>
+        <p>Schreib uns an <a href="mailto:info@swipeup-marketing.com">info@swipeup-marketing.com</a>. Wir prüfen den Hinweis und korrigieren den Artikel.</p>
+      </div>
+    </article>
+  </div>
+</Base>

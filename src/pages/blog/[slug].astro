@@ -1,7 +1,7 @@
 ---
 import type { GetStaticPaths } from 'astro';
 import Base from '../../layouts/Base.astro';
-import { getPosts, postUrl, formatDate, lastChange, related, breadcrumbs, organization, abs, type Post } from '../../lib/site';
+import { getPosts, postUrl, formatDate, lastChange, related, breadcrumbs, organization, abs, AUTHOR, AUTHOR_PATH, person, videoObjects, type Post } from '../../lib/site';
 
 export const getStaticPaths = (async () => {
   const posts = await getPosts();
@@ -20,7 +20,7 @@ const posting = {
   headline: d.title,
   description,
   image: abs(image),
-  author: { '@type': d.author === 'musikmarketing.de' ? 'Organization' : 'Person', name: d.author },
+  author: d.author === AUTHOR ? person : { '@type': d.author === 'musikmarketing.de' ? 'Organization' : 'Person', name: d.author },
   publisher: { '@type': 'Organization', name: organization.name, logo: organization.logo },
   datePublished: d.published.toISOString(),
   dateModified: lastChange(post).toISOString(),
@@ -36,13 +36,15 @@ const posting = {
   ogTitle={d.title}
   image={image}
   article={{ published: d.published, modified: lastChange(post), author: d.author, tags: d.tags }}
-  jsonLd={[posting, breadcrumbs(['Blog', '/blog/'], [d.title, path])]}
+  jsonLd={[posting, ...(d.author === AUTHOR ? videoObjects(d.body) : []), breadcrumbs(['Blog', '/blog/'], [d.title, path])]}
 >
   <div class="page article-page">
     <article class="container narrow">
       <h1>{d.title}</h1>
       {d.note && <p class="note" set:html={d.note} />}
-      <div class="meta"><span>{formatDate(d.published)}</span><span>•</span><span>{d.author}</span></div>
+      {d.author === AUTHOR
+        ? <div class="meta"><span>Aktualisiert am {formatDate(lastChange(post))}</span><span>•</span><a href={AUTHOR_PATH} rel="author">{d.author}</a><span>•</span><a href="/methodik/">So entstehen unsere Artikel</a></div>
+        : <div class="meta"><span>{formatDate(d.published)}</span><span>•</span><span>{d.author}</span></div>}
       {d.tags.length > 0 && <ul class="tags">{d.tags.map((t) => <li>{t}</li>)}</ul>}
       <div class="article-body" set:html={d.body} />
       <div class="cta">

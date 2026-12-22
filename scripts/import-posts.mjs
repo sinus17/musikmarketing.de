@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { stringify } from 'yaml';
 import { parseFragment, serialize } from 'parse5';
 import { toYear } from './year.mjs';
+import { REWRITTEN, MERGED } from './rewritten.mjs';
 import { TONEDEN_SLUG, TONEDEN_NOTE, EDITS, applyEdits } from './content-edits.mjs';
 
 const root = new URL('..', import.meta.url);
@@ -30,6 +31,7 @@ function mapHref(href) {
   if (parts.length === 1 && PAGES.has(parts[0])) return `/${parts[0]}/${suffix}`;
   let slug = parts[parts.length - 1];
   slug = REPLACE[slug] ?? slug;
+  slug = MERGED[slug] ?? slug;
   return slugs.has(slug) ? `/blog/${slug}/${suffix}` : null;
 }
 
@@ -41,6 +43,7 @@ const SEO_TITLE = {
 };
 
 for (const p of posts) {
+  if (REWRITTEN.has(p.slug) || MERGED[p.slug]) continue;
   let body = p.content;
 
   const h1 = body.match(/^\s*<h1[^>]*>([\s\S]*?)<\/h1>\s*/);

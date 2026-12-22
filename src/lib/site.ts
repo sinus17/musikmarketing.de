@@ -1,5 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { SITE, SITE_NAME } from '../config.mjs';
+import videoMeta from '../data/video-meta.json';
 
 export type Post = CollectionEntry<'blog'>;
 
@@ -31,6 +32,31 @@ export const organization = {
   logo: { '@type': 'ImageObject', url: `${SITE}/favicon/musikmarketing-logo.png` },
   description: 'Professionelle Musikmarketing-Lösungen für Künstler und Labels',
 };
+
+export const AUTHOR = 'Philipp Lützenburger';
+export const AUTHOR_PATH = '/ueber-philipp-luetzenburger/';
+export const person = {
+  '@type': 'Person',
+  '@id': `${SITE}${AUTHOR_PATH}#person`,
+  name: AUTHOR,
+  url: `${SITE}${AUTHOR_PATH}`,
+  sameAs: ['https://www.youtube.com/@philipp.swipeup', 'https://www.linkedin.com/in/philipp-luetzenburger/'],
+};
+
+/** VideoObject data for every video embedded in an article body. */
+export const videoObjects = (html: string) => [...html.matchAll(/data-yt="([\w-]{11})"/g)].flatMap(([, id]) => {
+  const v = (videoMeta as Record<string, { title: string; description: string; date: string; seconds: number }>)[id];
+  return v ? [{
+    '@type': 'VideoObject',
+    name: v.title,
+    description: v.description || v.title,
+    thumbnailUrl: `${SITE}/thumbs/yt/${id}.jpg`,
+    uploadDate: v.date,
+    ...(v.seconds && { duration: `PT${v.seconds}S` }),
+    embedUrl: `https://www.youtube-nocookie.com/embed/${id}`,
+    url: `https://www.youtube.com/watch?v=${id}`,
+  }] : [];
+});
 
 export const breadcrumbs = (...items: [string, string][]) => ({
   '@type': 'BreadcrumbList',

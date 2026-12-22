@@ -1,0 +1,21 @@
+// Phase 2. Rewritten articles no longer come from the export:
+// import-posts.mjs leaves them alone and the text parity test skips them.
+export const REWRITTEN = new Set([
+  'die-beste-meta-ads-strategie-fuer-spotify-musik-ads-2026',
+  'mehr-tickets-verkaufen-mit-meta-ads-touren-konzerte-und-festivals',
+  'meta-verbrennt-dein-wertvolles-budget-fuer-deine-release-kam',
+  'musikmarketing-budget-roi',
+  'spotify-algorithmus-2026',
+]);
+
+// Duplicates merged into a rewritten article: old slug -> new slug. Each needs a 301 in public/_redirects.
+export const MERGED = {
+  'mehr-tickets-verkaufen-mit-werbeanzeigen-die-echte-strategie-fuer-ausverkaufte-shows': 'mehr-tickets-verkaufen-mit-meta-ads-touren-konzerte-und-festivals',
+  'spotify-algorithmus-2026-erklaert': 'spotify-algorithmus-2026',
+  'spotify-algorithmus-2026-so-funktioniert-er': 'spotify-algorithmus-2026',
+  'spotify-algorithmus-enthuellt-wie-du-deinen-release-in-discover-weekly-radio-und-release-radar-pushst': 'spotify-algorithmus-2026',
+  'spotify-algorithmus-verstehen': 'spotify-algorithmus-2026',
+  'spotify-promotion-meta-ads-roi-formel': 'musikmarketing-budget-roi',
+  'spotify-release-kampagnen-strategie-die-exakte-schritt-fuer-schritt-methode-mit-meta-ads': 'die-beste-meta-ads-strategie-fuer-spotify-musik-ads-2026',
+  'wie-du-den-spotify-algorithmus-zwingst-deine-musik-zu-empfehlen': 'spotify-algorithmus-2026',
+};

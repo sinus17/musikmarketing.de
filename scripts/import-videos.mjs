@@ -5,7 +5,7 @@ import sharp from 'sharp';
 
 const root = new URL('..', import.meta.url);
 const dir = new URL('../relaunch-2027/transcripts/', root);
-const videos = readdirSync(dir).filter((f) => f.endsWith('.txt')).map((f) => {
+const all = readdirSync(dir).filter((f) => f.endsWith('.txt')).map((f) => {
   const t = readFileSync(new URL(f, dir), 'utf8');
   const get = (k) => t.match(new RegExp(`^${k}: (.*)$`, 'm'))?.[1].trim() ?? '';
   const desc = (t.split(/^DESCRIPTION: /m)[1] ?? '').split(/^---$/m)[0].replace(/\s+/g, ' ').trim();
@@ -13,11 +13,15 @@ const videos = readdirSync(dir).filter((f) => f.endsWith('.txt')).map((f) => {
   return {
     id: get('ID'),
     title: get('TITLE'),
+    seconds: parseInt(get('DURATION')) || 0,
     description: desc.length > 160 ? desc.slice(0, desc.lastIndexOf(' ', 157)) + ' ...' : desc,
     date: `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}`,
   };
-}).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
+}).sort((a, b) => b.date.localeCompare(a.date));
+const videos = all.slice(0, 6).map(({ seconds, ...v }) => v);
 writeFileSync(new URL('src/data/videos.json', root), JSON.stringify(videos, null, 2) + '\n');
+// Facts for the VideoObject data of embedded videos.
+writeFileSync(new URL('src/data/video-meta.json', root), JSON.stringify(Object.fromEntries(all.map(({ id, ...v }) => [id, v])), null, 1) + '\n');
 
 const ids = new Set(videos.map((v) => v.id));
 const scan = [new URL('src/content/blog/', root), new URL('src/content/pages/', root)];

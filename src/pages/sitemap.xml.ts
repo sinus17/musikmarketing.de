@@ -11,6 +11,8 @@ export const GET: APIRoute = async () => {
     ['/blog/', newest],
     ...posts.map((p): [string, Date] => [postUrl(p), lastChange(p)]),
     ['/podcast/', new Date(episodes[0].publishedAt)],
+    ['/ueber-philipp-luetzenburger/'],
+    ['/methodik/'],
     ['/musikmarketing-agentur/'],
     ['/marketing-handbuch-fuer-artists/'],
   ];
