@@ -1,32 +1,38 @@
 ---
 import Base from '../layouts/Base.astro';
 import Pager from '../components/Pager.astro';
-import body from '../content/pages/home.html?raw';
+import raw from '../content/pages/start.html?raw';
 import videos from '../data/videos.json';
-import { getPosts, postUrl, formatDate, organization, abs } from '../lib/site';
-import '../styles/ported.css';
+import { getPosts, postUrl, formatDate, organization, person, videoObjects, abs, AUTHOR, AUTHOR_PATH } from '../lib/site';
 import { SITE, SITE_NAME } from '../config.mjs';
 
-const [before, rest] = body.split('<!--VIDEOS-->');
-const [middle, after] = rest.split('<!--POSTS-->');
+// Set to the day this version goes live.
+const revised = new Date('2026-12-22T12:00:00Z');
+const body = raw.replace('[DATUM]', formatDate(revised));
 const posts = (await getPosts()).slice(0, 60);
 const perPage = 12;
-const yt = 'data-yt="Qwb08LqxoRI"';
-const facade = (html: string) => html.replace(/<div data-yt="([\w-]{11})" data-title="([^"]*)"><\/div>/g,
-  (_, id, title) => `<a class="yt" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener noreferrer" data-yt="${id}" aria-label="Video abspielen: ${title}. Beim Abspielen werden Daten an Google übertragen."><img src="/thumbs/yt/${id}.jpg" alt="" width="640" height="360" loading="lazy"><span class="yt-note">Beim Abspielen werden Daten an Google übertragen.</span></a>`);
-if (!body.includes(yt)) throw new Error('home.html: video placeholder missing');
-const description = 'Musikmarketing 2027: Komplette Strategie für Independent Artists. Meta Ads, TikTok Marketing, Spotify Promotion & Fan-CRM. Lerne, wie du mit €500/Monat 10.000+ Hörer erreichst. Inklusive 30-Tage-Plan & bewährten Frameworks. Kostenlos & sofort umsetzbar.';
+const title = 'Musikmarketing: So gewinnst du Hörer und Fans';
+const description = 'Musikmarketing macht aus Fremden Hörer und Fans. Reihenfolge, Kanäle, Release-Plan und Kosten mit Richtwert: 650 € Werbegeld pro Single.';
+const webPage = {
+  '@type': 'WebPage', '@id': `${SITE}/#webpage`, url: abs('/'), name: title, description, inLanguage: 'de',
+  dateModified: revised.toISOString(), author: person,
+  isPartOf: { '@id': `${SITE}/#website` }, publisher: { '@id': `${SITE}/#organization` },
+};
 ---
 <Base
-  title="Musikmarketing für Artists 2027: Komplette Strategie | Meta Ads, TikTok & Spotify"
+  title={`${title} | ${SITE_NAME}`}
   description={description}
   path="/"
-  keywords="Musikmarketing 2027, Musikmarketing Deutschland, Meta Ads für Musiker, TikTok Ads Musik, Spotify Marketing, Artist Marketing, Social Media Marketing, Fan-CRM, Musik Promotion"
-  ogTitle="Musikmarketing für Artists 2027: Komplette Strategie | Meta Ads & TikTok"
-  ogDescription="Musikmarketing 2027: Komplette Strategie für Independent Artists. Meta Ads, TikTok Marketing, Spotify Promotion & Fan-CRM. Lerne, wie du mit €500/Monat 10.000+ Hörer erreichst."
-  jsonLd={[organization, { '@type': 'WebSite', '@id': `${SITE}/#website`, url: abs('/'), name: SITE_NAME, description: 'Musikmarketing Strategien, Tipps und professionelle Dienstleistungen', inLanguage: 'de', publisher: { '@id': `${SITE}/#organization` } }]}
+  ogTitle={title}
+  jsonLd={[organization, { '@type': 'WebSite', '@id': `${SITE}/#website`, url: abs('/'), name: SITE_NAME, description: 'Musikmarketing Strategien, Tipps und professionelle Dienstleistungen', inLanguage: 'de', publisher: { '@id': `${SITE}/#organization` } }, webPage, ...videoObjects(body)]}
 >
-  <Fragment set:html={before} />
+  <div class="page article-page">
+    <article class="container narrow">
+      <h1>Musikmarketing: Wie du mit deiner Musik Hörer und Fans gewinnst</h1>
+      <div class="meta"><span>Aktualisiert am {formatDate(revised)}</span><span>•</span><a href={AUTHOR_PATH} rel="author">{AUTHOR}</a><span>•</span><a href="/methodik/">So entstehen unsere Artikel</a></div>
+      <div class="article-body" set:html={body} />
+    </article>
+  </div>
 
   <section class="videos">
     <div class="container">
@@ -45,8 +51,6 @@ const description = 'Musikmarketing 2027: Komplette Strategie für Independent A
       </div>
     </div>
   </section>
-
-  <Fragment set:html={facade(middle)} />
 
   <section class="latest">
     <div class="container">
@@ -67,6 +71,4 @@ const description = 'Musikmarketing 2027: Komplette Strategie für Independent A
       </Pager>
     </div>
   </section>
-
-  <Fragment set:html={after} />
 </Base>

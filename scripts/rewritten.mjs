@@ -16,8 +16,12 @@ export const REWRITTEN = new Set([
   'wie-du-10k-spotify-pre-saves-sammelst-neue-strategie-2026',
 ]);
 
-// Duplicates merged into a rewritten article: old slug -> new slug. Each needs a 301 in public/_redirects.
+// Duplicates merged into a rewritten article: old slug -> new slug ('/' is the homepage). Each needs a 301 in public/_redirects.
 export const MERGED = {
+  'musikmarketing-2026-komplette-strategie': '/',
+  'musikmarketing-2026-kompletter-leitfaden': '/',
+  'musikmarketing-deutschland-2026-leitfaden': '/',
+  'was-ist-musikmarketing': '/',
   'spotify-countdown-pages-wie-du-10-000-pre-saves-fuer-dein-release-sammelst-die-komplette-strategie-2026': 'wie-du-10k-spotify-pre-saves-sammelst-neue-strategie-2026',
   'warum-spotify-pre-save-kampagnen-nutzlos-sind': 'wie-du-10k-spotify-pre-saves-sammelst-neue-strategie-2026',
   'feature-fm-alternative-song-so': 'beste-linkfire-hypeddit-feature-fm-alternativen-2026',
@@ -32,3 +36,5 @@ export const MERGED = {
   'spotify-release-kampagnen-strategie-die-exakte-schritt-fuer-schritt-methode-mit-meta-ads': 'die-beste-meta-ads-strategie-fuer-spotify-musik-ads-2026',
   'wie-du-den-spotify-algorithmus-zwingst-deine-musik-zu-empfehlen': 'spotify-algorithmus-2026',
 };
+
+export const mergedPath = (slug) => (MERGED[slug] === '/' ? '/' : MERGED[slug] && `/blog/${MERGED[slug]}/`);

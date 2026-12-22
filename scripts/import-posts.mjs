@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { stringify } from 'yaml';
 import { parseFragment, serialize } from 'parse5';
 import { toYear } from './year.mjs';
-import { REWRITTEN, MERGED } from './rewritten.mjs';
+import { REWRITTEN, MERGED, mergedPath } from './rewritten.mjs';
 import { EDITS, EXCERPTS, noteFor, applyEdits } from './content-edits.mjs';
 
 const root = new URL('..', import.meta.url);
@@ -30,7 +30,7 @@ function mapHref(href) {
   if (parts.length === 1 && PAGES.has(parts[0])) return `/${parts[0]}/${suffix}`;
   let slug = parts[parts.length - 1];
   slug = REPLACE[slug] ?? slug;
-  slug = MERGED[slug] ?? slug;
+  if (MERGED[slug]) return mergedPath(slug) + suffix;
   return slugs.has(slug) ? `/blog/${slug}/${suffix}` : null;
 }
 
