@@ -1,7 +1,7 @@
 ---
 import type { GetStaticPaths } from 'astro';
 import Base from '../../layouts/Base.astro';
-import { getPosts, postUrl, formatDate, lastChange, related, breadcrumbs, organization, abs, AUTHOR, AUTHOR_PATH, person, videoObjects, type Post } from '../../lib/site';
+import { getPosts, postUrl, formatDate, lastChange, related, breadcrumbs, organization, abs, AUTHOR, AUTHOR_PATH, person, videoObjects, hubOf, type Post } from '../../lib/site';
 
 export const getStaticPaths = (async () => {
   const posts = await getPosts();
@@ -11,6 +11,7 @@ export const getStaticPaths = (async () => {
 interface Props { post: Post; more: Post[] }
 const { post, more } = Astro.props;
 const d = post.data;
+const hub = hubOf(post);
 const path = postUrl(post);
 const title = d.seoTitle ?? `${d.title} | Musikmarketing.de`;
 const description = d.description || d.title;
@@ -46,6 +47,7 @@ const posting = {
         ? <div class="meta"><span>Aktualisiert am {formatDate(lastChange(post))}</span><span>•</span><a href={AUTHOR_PATH} rel="author">{d.author}</a><span>•</span><a href="/methodik/">So entstehen unsere Artikel</a></div>
         : <div class="meta"><span>{formatDate(d.published)}</span><span>•</span><span>{d.author}</span></div>}
       {d.tags.length > 0 && <ul class="tags">{d.tags.map((t) => <li>{t}</li>)}</ul>}
+      {hub && <p class="hub-link">Teil der Übersicht <a href={hub.path}>{hub.label}</a></p>}
       <div class="article-body" set:html={d.body} />
       <div class="cta">
         <p class="cta-title">Bereit durchzustarten?</p>

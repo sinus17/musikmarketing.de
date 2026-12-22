@@ -247,4 +247,15 @@ a.yt::after { content: "▶"; position: absolute; top: 50%; left: 50%; transform
 /* Imprint, privacy, 404 */
 .legal-page h2 { margin: 32px 0 8px; font-size: 1.25rem; }
 .legal-page p { margin: 0 0 16px; color: #e0e0e0; }
+.hub-link { margin: 0 0 24px; color: #bdbdbd; font-size: .9rem; }
+.hub-link a { color: #fff; }
 @media (max-width: 600px) { .article-body :is(th, td) { padding: 8px; font-size: 15px; line-height: 1.5; hyphens: auto; -webkit-hyphens: auto; } }
+/* Tables with many columns: one card per row on phones */
+@media (max-width: 600px) {
+  .article-body table.stack, .article-body .stack :is(tbody, tr, td) { display: block; }
+  .article-body .stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .article-body .stack tr { border-bottom: 6px solid #000; }
+  .article-body .stack td { border-width: 0 0 1px; hyphens: manual; -webkit-hyphens: manual; }
+  .article-body .stack td::before { content: attr(data-label); display: block; color: #555; font-size: 13px; }
+  .article-body .stack td:first-child { background: #f0f0f0; font-weight: 700; }
+}

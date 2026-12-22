@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { getCollection } from 'astro:content';
 import { getPosts, postUrl, lastChange, abs } from '../lib/site';
 import episodes from '../data/podcast.json';
 
@@ -9,6 +10,7 @@ export const GET: APIRoute = async () => {
   const entries: [string, Date?][] = [
     ['/', newest],
     ['/blog/', newest],
+    ...(await getCollection('hubs')).map((h): [string, Date] => [`/${h.id}/`, lastChange(h)]),
     ...posts.map((p): [string, Date] => [postUrl(p), lastChange(p)]),
     ['/podcast/', new Date(episodes[0].publishedAt)],
     ['/ueber-philipp-luetzenburger/'],

@@ -1,0 +1,51 @@
+---
+// Overview pages: src/content/hubs/<slug>.html at /<slug>/
+import type { GetStaticPaths } from 'astro';
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { HUBS, formatDate, lastChange, breadcrumbs, organization, abs, AUTHOR_PATH, person, videoObjects, type Hub } from '../lib/site';
+
+export const getStaticPaths = (async () =>
+  (await getCollection('hubs')).map((page) => ({ params: { hub: page.id }, props: { page } }))) satisfies GetStaticPaths;
+
+interface Props { page: Hub }
+const { page } = Astro.props;
+const d = page.data;
+const path = `/${page.id}/`;
+const label = HUBS.find((h) => h.path === path)?.label ?? d.title;
+const image = d.cover ?? '/musikmarketing.png';
+const article = {
+  '@type': 'Article',
+  headline: d.title,
+  description: d.description,
+  image: abs(image),
+  author: person,
+  publisher: { '@type': 'Organization', name: organization.name, logo: organization.logo },
+  datePublished: d.published.toISOString(),
+  dateModified: lastChange(page).toISOString(),
+  mainEntityOfPage: { '@type': 'WebPage', '@id': abs(path) },
+};
+---
+<Base
+  title={d.seoTitle ?? `${d.title} | Musikmarketing.de`}
+  description={d.description}
+  path={path}
+  ogType="article"
+  ogTitle={d.title}
+  image={image}
+  article={{ published: d.published, modified: lastChange(page), author: d.author, tags: d.tags }}
+  jsonLd={[article, ...videoObjects(d.body), breadcrumbs([label, path])]}
+>
+  <div class="page article-page">
+    <article class="container narrow">
+      <h1>{d.title}</h1>
+      <div class="meta"><span>Aktualisiert am {formatDate(lastChange(page))}</span><span>•</span><a href={AUTHOR_PATH} rel="author">{d.author}</a><span>•</span><a href="/methodik/">So entstehen unsere Artikel</a></div>
+      <div class="article-body" set:html={d.body} />
+      <div class="cta">
+        <p class="cta-title">Bereit durchzustarten?</p>
+        <p>Buche jetzt deine kostenlose Strategy-Session und erhalte einen individuellen Plan für deine Musikkarriere.</p>
+        <a class="button" href="https://swipeup-marketing.com/strategy-session" target="_blank" rel="noopener noreferrer">Jetzt kostenlose Beratung buchen</a>
+      </div>
+    </article>
+  </div>
+</Base>
