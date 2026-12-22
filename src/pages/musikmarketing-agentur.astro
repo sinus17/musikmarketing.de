@@ -1,15 +1,33 @@
 ---
 import Base from '../layouts/Base.astro';
 import body from '../content/pages/agentur.html?raw';
-import { breadcrumbs } from '../lib/site';
-import '../styles/ported.css';
+import { AUTHOR, AUTHOR_PATH, abs, breadcrumbs, formatDate, organization, person, videoObjects } from '../lib/site';
+
+const path = '/musikmarketing-agentur/';
+const title = 'Musikmarketing-Agentur: Aufgaben, Kosten und Auswahl';
+const description = 'Was eine Musikmarketing-Agentur macht, ab wann sie sich lohnt und was sie kostet. Mit Beispielrechnung von SwipeUp, unserer eigenen Agentur.';
+const revised = new Date('2026-12-22T12:00:00Z');
+const agency = { '@type': 'Organization', '@id': 'https://swipeup-marketing.com/#organization', name: 'SwipeUp Marketing', url: 'https://swipeup-marketing.com/' };
+const service = {
+  '@type': 'Service', name: 'Release-Kampagne', serviceType: 'Musikmarketing', provider: agency, areaServed: ['DE', 'AT', 'CH'], url: abs(path),
+};
+const webPage = {
+  '@type': 'WebPage', '@id': abs(path), url: abs(path), name: title, description, inLanguage: 'de',
+  dateModified: revised.toISOString(), author: person, publisher: { '@type': 'Organization', name: organization.name, logo: organization.logo },
+};
 ---
 <Base
-  title="Musikmarketing Agentur: Professionelle Services für Artists 2027 | Musikmarketing.de"
-  description="SwipeUp Marketing ist eine der führenden Musikmarketing Agenturen in Deutschland. Instagram Ads, TikTok Marketing & Spotify Promotion für Artists."
-  keywords="Musikmarketing Agentur, SwipeUp Marketing, musikmarketing.de, Organic Marketing, Paid Ads, Instagram Marketing, TikTok Marketing, Spotify Marketing, Artist Marketing"
-  path="/musikmarketing-agentur/"
-  jsonLd={[breadcrumbs(['Musikmarketing Agentur', '/musikmarketing-agentur/'])]}
+  title={title}
+  description={description}
+  path={path}
+  ogTitle={title}
+  jsonLd={[webPage, service, ...videoObjects(body), breadcrumbs(['Musikmarketing-Agentur', path])]}
 >
-  <Fragment set:html={body} />
+  <div class="page article-page">
+    <article class="container narrow">
+      <h1>Musikmarketing-Agentur: Wann sie sich lohnt und was sie kostet</h1>
+      <div class="meta"><span>Aktualisiert am {formatDate(revised)}</span><span>•</span><a href={AUTHOR_PATH} rel="author">{AUTHOR}</a><span>•</span><a href="/methodik/">So entstehen unsere Artikel</a></div>
+      <div class="article-body" set:html={body} />
+    </article>
+  </div>
 </Base>
