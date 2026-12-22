@@ -146,36 +146,6 @@ export const EDITS = {
     sub('"Pre-Save" auf Spotify generiert künstliche Streams am Release-Tag und boostet die Algorithmus-Rankings für die erste Woche massiv. Ziel: 500-1.000 Pre-Saves für eine neue Song.',
       'Ein Pre-Save ist kein Stream. Für Alben und EPs lohnt sich Spotifys Countdown Page, für Singles zählen Follower und ein Pitch mindestens 7 Tage vorher. Mehr dazu: <a href="/blog/wie-du-10k-spotify-pre-saves-sammelst-neue-strategie-2026">Spotify Pre-Save</a>.'),
   ],
-  'spotify-growth-hacking-11-taktiken': [
-    cut('<h2>Taktik #1: Pre-Saves und Early-Release Strategie</h2>', '<h2>Taktik #2:', `<h2>Taktik #1: Den Release rechtzeitig vorbereiten</h2>
-
-<p><strong>Das Problem:</strong> Du veröffentlichst einen Track und fast niemand weiß, dass es ihn gibt.</p>
-
-<p><strong>Bei einer Single:</strong> Reiche den Song mindestens 7 Tage vor dem Release in Spotify for Artists ein. Dann landet er im Release Radar deiner Follower.</p>
-
-<p><strong>Bei einem Album oder einer EP:</strong> Ab 3.000 monatlich aktiven Hörern kannst du bei Spotify eine Countdown Page anlegen, auf der Fans vorab speichern. Wann sich das lohnt, steht im Artikel zum <a href="/blog/wie-du-10k-spotify-pre-saves-sammelst-neue-strategie-2026">Spotify Pre-Save</a>.</p>
-
-`),
-  ],
-  'spotify-marketing-musiker-2026': [
-    cut('<p>Spotify hat eine eigene Funktion: <strong>Countdown Pages</strong>.', '<h2>Phase 3:', `<p>Spotify hat eine eigene Funktion: <strong>Countdown Pages</strong>. Sie gibt es nur für neue Alben und EPs und erst ab 3.000 monatlich aktiven Hörern. Du legst sie in Spotify for Artists an. Fans speichern dort vorab und bekommen am Release-Tag eine Mitteilung. Ein Pre-Save zählt nicht als Stream.</p>
-<p>Bei einer Single reichst du den Song stattdessen mindestens 7 Tage vorher in Spotify for Artists ein. Mehr dazu: <a href="/blog/wie-du-10k-spotify-pre-saves-sammelst-neue-strategie-2026">Spotify Pre-Save</a>.</p>
-
-`),
-    sub('❌ Vor Release keine Countdown Page erstellen', '❌ Den Song nicht rechtzeitig in Spotify for Artists einreichen'),
-    sub('✅ Countdown Page 2 Wochen vor Release', '✅ Bei Album oder EP: Countdown Page anlegen, wenn du die Bedingungen erfüllst'),
-    sub('✅ Pre-Save Pitch massiv starten (50+ Playlists)', '✅ Song mindestens 7 Tage vorher einreichen'),
-  ],
-  'spotify-marketing-streams': [
-    cut('<h2>Pre-Save Links – Release-Strategie</h2>', '<h2>Spotify Ads vs. Organic</h2>', `<h2>Den Release vorbereiten</h2>
-
-<p>Reiche einen neuen Song mindestens 7 Tage vor dem Release in Spotify for Artists ein. Dann landet er im Release Radar deiner Follower. Bei Alben und EPs kannst du ab 3.000 monatlich aktiven Hörern zusätzlich eine Countdown Page anlegen, auf der Fans vorab speichern. Wann sich das lohnt, steht im Artikel zum <a href="/blog/wie-du-10k-spotify-pre-saves-sammelst-neue-strategie-2026">Spotify Pre-Save</a>.</p>
-
-`),
-  ],
-  'mehr-spotify-hoererinnen-gewinnen-der-komplette-musikmarketing-leitfaden': [
-    sub('<strong>Warum Spotify Pre-Save Kampagnen nutzlos sind</strong>', '<strong>Spotify Pre-Save: wann es sich lohnt</strong>'),
-  ],
   'was-ist-musikmarketing': [
     sub('Tools wie <a href="http://song.so">song.so</a> für Link-Tracking, Google Analytics, Meta Pixel.', 'Ein Smartlink für Link-Tracking (zum Beispiel <a href="http://song.so">song.so</a>, unser eigenes Produkt), Google Analytics, Meta Pixel.'),
   ],
