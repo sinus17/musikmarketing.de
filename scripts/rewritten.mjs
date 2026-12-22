@@ -4,10 +4,13 @@ export const REWRITTEN = new Set([
   'beste-linkfire-hypeddit-feature-fm-alternativen-2026',
   'die-beste-meta-ads-strategie-fuer-spotify-musik-ads-2026',
   'die-besten-platzierungen-einstellungen-fuer-meta-ads-fuer-spotify',
+  'hypeddit-alternative-song-so',
+  'linkfire-alternative-song-so',
   'mehr-tickets-verkaufen-mit-meta-ads-touren-konzerte-und-festivals',
   'meta-verbrennt-dein-wertvolles-budget-fuer-deine-release-kam',
   'musikmarketing-budget-roi',
   'spotify-algorithmus-2026',
+  'toneden-alternative-song-so',
   'was-ist-eine-hook-so-funktionieren-hooks-fuer-musik-content-auf-social-media',
 ]);
 
