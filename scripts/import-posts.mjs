@@ -50,6 +50,9 @@ for (const p of posts) {
   body = body.replace(/<(\/?)h1(?=[\s>])/g, '<$1h2');
 
   body = toYear(applyEdits(p.slug, body));
+  // Some exported bodies open <strong> and close it with a leftover Markdown "**".
+  body = body.replace(/<strong>([^<]*?)\*\*/g, '<strong>$1</strong>');
+  body = body.replace(/\*\*(?=<\/h[2-6]>)/g, '');
   for (const e of EDITS[p.slug] ?? []) if (e.log) log.push([p.slug, ...e.log]);
 
   body = body.replace(/<a\b([^>]*?)href="([^"]*)"([^>]*)>([\s\S]*?)<\/a>/g, (all, pre, href, post, text) => {

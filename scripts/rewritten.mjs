@@ -13,10 +13,13 @@ export const REWRITTEN = new Set([
   'spotify-algorithmus-2026',
   'toneden-alternative-song-so',
   'was-ist-eine-hook-so-funktionieren-hooks-fuer-musik-content-auf-social-media',
+  'wie-du-10k-spotify-pre-saves-sammelst-neue-strategie-2026',
 ]);
 
 // Duplicates merged into a rewritten article: old slug -> new slug. Each needs a 301 in public/_redirects.
 export const MERGED = {
+  'spotify-countdown-pages-wie-du-10-000-pre-saves-fuer-dein-release-sammelst-die-komplette-strategie-2026': 'wie-du-10k-spotify-pre-saves-sammelst-neue-strategie-2026',
+  'warum-spotify-pre-save-kampagnen-nutzlos-sind': 'wie-du-10k-spotify-pre-saves-sammelst-neue-strategie-2026',
   'feature-fm-alternative-song-so': 'beste-linkfire-hypeddit-feature-fm-alternativen-2026',
   'submithub-alternative-song-so': 'beste-linkfire-hypeddit-feature-fm-alternativen-2026',
   'song-so-review-smartlinks-landingpages-artists-labels': 'beste-linkfire-hypeddit-feature-fm-alternativen-2026',
