@@ -3,12 +3,12 @@ import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
 import { parse } from 'yaml';
 
-// Articles are HTML files with YAML front matter: src/content/blog/<slug>.html
-const blog = defineCollection({
+// HTML files with YAML front matter: src/content/blog/<slug>.html (articles) and src/content/hubs/<slug>.html (overview pages at /<slug>/)
+const html = (folder: string) => defineCollection({
   loader: {
-    name: 'html-articles',
+    name: `html-${folder}`,
     load: async ({ store, parseData, generateDigest, watcher }) => {
-      const dir = new URL('./content/blog/', new URL('.', `file://${process.cwd()}/src/x`));
+      const dir = new URL(`./content/${folder}/`, new URL('.', `file://${process.cwd()}/src/x`));
       const read = async () => {
         store.clear();
         for (const file of await readdir(dir)) {
@@ -22,7 +22,7 @@ const blog = defineCollection({
         }
       };
       await read();
-      watcher?.on('change', (p) => { if (p.includes('content/blog')) read(); });
+      watcher?.on('change', (p) => { if (p.includes(`content/${folder}`)) read(); });
     },
   },
   schema: z.strictObject({
@@ -40,4 +40,4 @@ const blog = defineCollection({
   }),
 });
 
-export const collections = { blog };
+export const collections = { blog: html('blog'), hubs: html('hubs') };

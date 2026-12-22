@@ -3,6 +3,7 @@ import { SITE, SITE_NAME } from '../config.mjs';
 import videoMeta from '../data/video-meta.json';
 
 export type Post = CollectionEntry<'blog'>;
+export type Hub = CollectionEntry<'hubs'>;
 
 export const formatDate = (d: Date | string) =>
   new Date(d).toLocaleDateString('de-DE', { day: '2-digit', month: 'long', year: 'numeric', timeZone: 'Europe/Berlin' });
@@ -12,7 +13,7 @@ export async function getPosts(): Promise<Post[]> {
   return (await getCollection('blog')).sort((a, b) => +b.data.created - +a.data.created);
 }
 
-export const lastChange = (p: Post) => p.data.updated ?? p.data.published;
+export const lastChange = (p: Post | Hub) => p.data.updated ?? p.data.published;
 export const postUrl = (p: Post) => `/blog/${p.id}/`;
 
 /** `count` posts ranked by shared tags, newer first on a tie. */
@@ -21,6 +22,20 @@ export function related(post: Post, all: Post[], count = 12): Post[] {
   const score = (p: Post) => p.data.tags.filter((t) => tags.has(t.toLowerCase())).length;
   return all.filter((p) => p.id !== post.id).sort((a, b) => score(b) - score(a) || +b.data.created - +a.data.created).slice(0, count);
 }
+
+/** Overview pages and the articles that link back to them. */
+export const HUBS = [{
+  path: '/meta-ads-fuer-musiker/',
+  label: 'Meta Ads für Musiker',
+  articles: [
+    'die-beste-meta-ads-strategie-fuer-spotify-musik-ads-2026',
+    'die-besten-platzierungen-einstellungen-fuer-meta-ads-fuer-spotify',
+    'meta-verbrennt-dein-wertvolles-budget-fuer-deine-release-kam',
+    'musikmarketing-budget-roi',
+    'mehr-tickets-verkaufen-mit-meta-ads-touren-konzerte-und-festivals',
+  ],
+}];
+export const hubOf = (p: Post) => HUBS.find((h) => h.articles.includes(p.id));
 
 export const abs = (path: string) => SITE + path;
 

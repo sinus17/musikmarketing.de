@@ -79,7 +79,7 @@ check('every click-to-play video shows the data notice', videos.length
 
 // Podcast episodes and YouTube videos keep their published titles. Rewritten articles may date their sources in the text.
 check('no outdated year label in titles, descriptions, headings or text', [...pages].filter(([p]) => p !== '/podcast/').flatMap(([p, d]) => {
-  const bits = [d.querySelector('title')?.textContent, ...d.querySelectorAll('meta[content]').map((m) => m.getAttribute('content')).filter((c) => !/^\d{4}-\d\d|^https?:/.test(c)), ...(d.querySelectorAll(REWRITTEN.has(p.split('/')[2]) ? 'h1,h2,h3,h4' : 'h1,h2,h3,h4,.article-body').map((n) => n.innerHTML))];
+  const bits = [d.querySelector('title')?.textContent, ...d.querySelectorAll('meta[content]').map((m) => m.getAttribute('content')).filter((c) => !/^\d{4}-\d\d|^https?:/.test(c)), ...(d.querySelectorAll(REWRITTEN.has(p.split('/')[2]) || existsSync(join(root, `src/content/hubs${p.replace(/\/$/, '')}.html`)) ? 'h1,h2,h3,h4' : 'h1,h2,h3,h4,.article-body').map((n) => n.innerHTML))];
   return bits.filter((b) => b && toYear(b) !== b).map((b) => `${p}: ${b.replace(/<[^>]+>/g, '').slice(0, 80)}`);
 }));
 
@@ -138,19 +138,27 @@ check('valid JSON-LD', indexable.flatMap(([p, d]) => {
 }));
 
 // Rewritten articles: named author, visible revision date, video data, no leftovers from the old generator
-check(`${REWRITTEN.size} rewritten articles follow the format`, [...REWRITTEN].flatMap((slug) => {
-  const d = pages.get(`/blog/${slug}/`);
+const HUB_PATHS = readdirSync(join(root, 'src/content/hubs')).map((f) => `/${f.replace(/\.html$/, '')}/`);
+check(`${REWRITTEN.size} rewritten articles and ${HUB_PATHS.length} overview page(s) follow the format`, [...[...REWRITTEN].map((s) => `/blog/${s}/`), ...HUB_PATHS].flatMap((slug) => {
+  const d = pages.get(slug);
   if (!d) return [`${slug}: page missing`];
   const body = d.querySelector('.article-body');
   const ld = d.querySelectorAll('script[type="application/ld+json"]').map((s) => JSON.parse(s.rawText));
   return [
-    ld.find((o) => o['@type'] === 'BlogPosting')?.author?.url ? '' : 'author without profile',
+    ld.find((o) => /^(BlogPosting|Article)$/.test(o['@type']))?.author?.url ? '' : 'author without profile',
     d.querySelector('.meta')?.textContent.includes('Aktualisiert') ? '' : 'no revision date',
     body.querySelectorAll('a[data-yt]').length === ld.filter((o) => o['@type'] === 'VideoObject').length ? '' : 'video without VideoObject',
     body.querySelector('a[data-yt]') ? '' : 'no video',
     body.querySelectorAll('a[data-yt]').every((v) => v.parentNode.classList.contains('video')) ? '' : 'video without .video frame',
     body.querySelector('[style], iframe, h1') ? 'style, iframe or h1 in body' : '',
   ].filter(Boolean).map((m) => `${slug}: ${m}`);
+}));
+
+// Overview pages and their articles link to each other.
+check('overview pages and their articles link both ways', HUB_PATHS.flatMap((hub) => {
+  const back = [...pages].filter(([, d]) => d.querySelector('.hub-link a')?.getAttribute('href') === hub).map(([p]) => p);
+  const out = pages.get(hub)?.querySelectorAll('.article-body a[href]').map((a) => a.getAttribute('href')) ?? [];
+  return back.length ? back.filter((p) => !out.includes(p)).map((p) => `${hub}: no link to ${p}`) : [`${hub}: no article links back`];
 }));
 
 // 7. Internal links, anchors, local assets

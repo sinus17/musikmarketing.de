@@ -24,7 +24,7 @@ writeFileSync(new URL('src/data/videos.json', root), JSON.stringify(videos, null
 writeFileSync(new URL('src/data/video-meta.json', root), JSON.stringify(Object.fromEntries(all.map(({ id, ...v }) => [id, v])), null, 1) + '\n');
 
 const ids = new Set(videos.map((v) => v.id));
-const scan = [new URL('src/content/blog/', root), new URL('src/content/pages/', root)];
+const scan = [new URL('src/content/blog/', root), new URL('src/content/pages/', root), new URL('src/content/hubs/', root)];
 for (const s of scan) for (const f of readdirSync(s))
   for (const m of readFileSync(new URL(f, s), 'utf8').matchAll(/data-yt="([\w-]{11})"|\/thumbs\/yt\/([\w-]{11})\.jpg/g)) ids.add(m[1] ?? m[2]);
 
