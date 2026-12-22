@@ -3,11 +3,11 @@ import Base from '../layouts/Base.astro';
 import Pager from '../components/Pager.astro';
 import raw from '../content/pages/start.html?raw';
 import videos from '../data/videos.json';
-import { getPosts, postUrl, formatDate, organization, person, videoObjects, abs, AUTHOR, AUTHOR_PATH } from '../lib/site';
+import { REVISED, getPosts, postUrl, formatDate, organization, person, videoObjects, abs, AUTHOR, AUTHOR_PATH } from '../lib/site';
 import { SITE, SITE_NAME } from '../config.mjs';
 
 // Set to the day this version goes live.
-const revised = new Date('2026-12-23T12:00:00Z');
+const revised = REVISED.home;
 const body = raw.replace('[DATUM]', formatDate(revised));
 const posts = (await getPosts()).slice(0, 60);
 const perPage = 12;

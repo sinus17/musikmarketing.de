@@ -218,7 +218,12 @@ a.yt::after { content: "▶"; position: absolute; top: 50%; left: 50%; transform
 .article-body blockquote { margin-left: 0; padding-left: 24px; border-left: 4px solid #333; color: #999; font-style: italic; }
 .article-body .podcast-tip { display: flex; align-items: center; gap: 16px; max-width: 800px; margin: 24px 0; padding: 16px 20px; border: 1px solid #333; border-radius: 12px; background: #171717; line-height: 1.5; text-decoration: none; transition: border-color .2s; }
 .article-body .podcast-tip:hover { border-color: #8c8c8c; }
-.tip-play { display: flex; flex: 0 0 48px; align-items: center; justify-content: center; height: 48px; padding-left: 3px; border-radius: 50%; background: #fff; color: #000; font-size: 18px; }
+.tip-cover { position: relative; flex: 0 0 140px; }
+.article-body .tip-cover img { display: block; width: 100%; margin: 0; border-radius: 8px; }
+.tip-play { position: absolute; right: 8px; bottom: 8px; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding-left: 3px; border-radius: 50%; background: #fff; color: #000; font-size: 16px; }
+.tip-note { color: #b0b0b0; font-size: .8125rem; }
+.podcast-player { display: block; width: 100%; max-width: 800px; height: 352px; margin: 24px 0; border: 0; border-radius: 12px; }
+@media (max-width: 600px) { .article-body .podcast-tip { align-items: flex-start; padding: 12px; } .tip-cover { flex-basis: 104px; } }
 .tip-text { display: flex; flex-direction: column; gap: 4px; }
 .tip-label { color: #b0b0b0; font-size: .8125rem; font-weight: 700; }
 .tip-meta { color: #b0b0b0; font-size: .875rem; }
