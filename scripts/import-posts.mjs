@@ -3,6 +3,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { stringify } from 'yaml';
 import { parseFragment, serialize } from 'parse5';
+import { toYear } from './year.mjs';
 import { TONEDEN_SLUG, TONEDEN_NOTE, EDITS, applyEdits } from './content-edits.mjs';
 
 const root = new URL('..', import.meta.url);
@@ -36,7 +37,7 @@ const plain = (s) => s.replace(/<[^>]+>/g, '').replaceAll('&amp;', '&').replace(
 
 // Two posts share one title; the older one gets a distinct <title> (the H1 stays unchanged).
 const SEO_TITLE = {
-  'spotify-algorithmus-2026-erklaert': 'Spotify Algorithmus 2026 erklärt: So funktionieren Playlisten wirklich | Musikmarketing.de Blog',
+  'spotify-algorithmus-2026-erklaert': 'Spotify Algorithmus 2027 erklärt: So funktionieren Playlisten wirklich | Musikmarketing.de Blog',
 };
 
 for (const p of posts) {
@@ -46,7 +47,7 @@ for (const p of posts) {
   if (h1 && plain(h1[1]) === plain(p.title)) body = body.slice(h1[0].length);
   body = body.replace(/<(\/?)h1(?=[\s>])/g, '<$1h2');
 
-  body = applyEdits(p.slug, body);
+  body = toYear(applyEdits(p.slug, body));
   for (const e of EDITS[p.slug] ?? []) if (e.log) log.push([p.slug, ...e.log]);
 
   body = body.replace(/<a\b([^>]*?)href="([^"]*)"([^>]*)>([\s\S]*?)<\/a>/g, (all, pre, href, post, text) => {
@@ -78,14 +79,14 @@ for (const p of posts) {
   const published = p.published_date || p.created_at;
   const cover = p.cover_image?.match(/img\.youtube\.com\/vi\/([\w-]{11})\//)?.[1];
   const data = {
-    title: p.title,
+    title: toYear(p.title),
     ...(SEO_TITLE[p.slug] && { seoTitle: SEO_TITLE[p.slug] }),
-    description: p.excerpt ?? '',
+    description: toYear(p.excerpt ?? ''),
     author: p.author,
     published,
     ...(new Date(p.updated_at) > new Date(published) && { updated: p.updated_at }),
     created: p.created_at,
-    tags: p.tags ?? [],
+    tags: (p.tags ?? []).map(toYear),
     ...(cover && { cover: `/thumbs/yt/${cover}.jpg` }),
     ...(p.slug === TONEDEN_SLUG && { note: TONEDEN_NOTE }),
   };

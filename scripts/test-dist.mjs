@@ -1,4 +1,5 @@
 // Checks the built site in dist/. Run after `npm run build`.
+import { toYear } from './year.mjs';
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, relative } from 'node:path';
@@ -51,14 +52,14 @@ check(`text parity of ${posts.length} articles`, posts.flatMap((p) => {
   let html = p.content;
   const h1 = html.match(/^\s*<h1[^>]*>([\s\S]*?)<\/h1>/);
   if (h1 && norm(h1[1]) === norm(p.title)) html = html.slice(h1[0].length);
-  html = applyEdits(p.slug, html);
+  html = toYear(applyEdits(p.slug, html));
   const want = squash(parse5.parseFragment(html.replace(/<iframe[\s\S]*?<\/iframe>/g, '')));
   const full = parse5.parse(readFileSync(join(dist, 'blog', p.slug, 'index.html'), 'utf8'));
   const body = find(full, 'article-body');
   const got = body ? squash(body.node).replaceAll(YT_NOTE.replace(/\s+/g, ''), '') : ''; // the notice is new text
   const cta = find(full, 'cta');
   if (!cta || cta.trail.some((t) => /^(strong|b|em|i|a|u)$/.test(t))) return [`${p.slug}: article markup leaks out of the body`];
-  if (want === got) return doc.querySelector('h1')?.textContent.trim() === p.title.trim() ? [] : [`${p.slug}: H1 differs from title`];
+  if (want === got) return doc.querySelector('h1')?.textContent.trim() === toYear(p.title).trim() ? [] : [`${p.slug}: H1 differs from title`];
   let i = 0;
   while (i < want.length && want[i] === got[i]) i++;
   return [`${p.slug}: differs at ${i}: "${want.slice(i, i + 40)}" / "${got.slice(i, i + 40)}"`];
@@ -67,6 +68,12 @@ check(`text parity of ${posts.length} articles`, posts.flatMap((p) => {
 const videos = [...pages].flatMap(([p, d]) => d.querySelectorAll('a[data-yt]').map((a) => [p, a]));
 check('every click-to-play video shows the data notice', videos.length
   ? videos.filter(([, a]) => a.querySelector('.yt-note')?.textContent !== YT_NOTE).map(([p]) => p) : ['no videos found']);
+
+// Podcast episodes and YouTube videos keep their published titles.
+check('no outdated year label in titles, descriptions, headings or text', [...pages].filter(([p]) => p !== '/podcast/').flatMap(([p, d]) => {
+  const bits = [d.querySelector('title')?.textContent, ...d.querySelectorAll('meta[content]').map((m) => m.getAttribute('content')).filter((c) => !/^\d{4}-\d\d|^https?:/.test(c)), ...(d.querySelectorAll('h1,h2,h3,h4,.article-body').map((n) => n.innerHTML))];
+  return bits.filter((b) => b && toYear(b) !== b).map((b) => `${p}: ${b.replace(/<[^>]+>/g, '').slice(0, 80)}`);
+}));
 
 // Wide tables, self-links, ToneDen (closed on 1 December 2026)
 const articles = [...pages].filter(([p]) => /^\/blog\/.+/.test(p));
