@@ -1,6 +1,6 @@
 // Checks the built site in dist/. Run after `npm run build`.
 import { toYear } from './year.mjs';
-import { REWRITTEN, MERGED } from './rewritten.mjs';
+import { REWRITTEN, MERGED, mergedPath } from './rewritten.mjs';
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, relative } from 'node:path';
@@ -33,8 +33,8 @@ const rules = readFileSync(join(dist, '_redirects'), 'utf8').split('\n').map((l)
 const redirected = (path, to) => [path, path.replace(/\/$/, '')].every((p) => rules.some(([from, target, code]) => from === p && target === to && code === '301'));
 check(`all ${baseline.length} baseline URLs exist or redirect to their new article`, baseline.length === 79 ? baseline.filter((u) => {
   const path = slashed(u);
-  const target = MERGED[path.replace(/^\/blog\/|\/$/g, '')];
-  return target ? pages.has(path) || !pages.has(`/blog/${target}/`) || !redirected(path, `/blog/${target}/`) : !pages.has(path);
+  const target = mergedPath(path.replace(/^\/blog\/|\/$/g, ''));
+  return target ? pages.has(path) || !pages.has(target) || !redirected(path, target) : !pages.has(path);
 }) : ['baseline list must have 79 URLs']);
 
 // 2. Article text parity with the export
