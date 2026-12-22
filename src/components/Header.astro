@@ -1,0 +1,38 @@
+---
+const agentur = [
+  { label: 'Musikmarketing Agentur', href: '/musikmarketing-agentur/' },
+  { label: 'Strategy-Session buchen', href: 'https://swipeup-marketing.com/strategy-session', external: true },
+  { label: 'Kostenlose Analyse', href: 'https://swipeup-marketing.com/analyse', external: true },
+];
+const ext = (e?: boolean) => (e ? { target: '_blank', rel: 'noopener noreferrer' } : {});
+---
+<header class="site-header">
+  <div class="toolbar">
+    <a class="brand" href="/">
+      <img src="/favicon/musikmarketing-logo.png" alt="musikmarketing.de Logo" width="32" height="32" />
+      <span>musikmarketing.de</span>
+    </a>
+    <nav class="nav-desktop" aria-label="Hauptnavigation">
+      <div class="dropdown">
+        <button type="button" class="nav-link" aria-haspopup="true">
+          Agentur<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z" /></svg>
+        </button>
+        <div class="dropdown-menu">
+          {agentur.map((i) => <a href={i.href} {...ext(i.external)}>{i.label}</a>)}
+        </div>
+      </div>
+      <a class="nav-link" href="/blog/">Blog</a>
+    </nav>
+    <details class="nav-mobile">
+      <summary aria-label="Menü">
+        <svg class="open" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18v-2H3zm0-5h18v-2H3zm0-7v2h18V6z" /></svg>
+        <svg class="close" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" /></svg>
+      </summary>
+      <nav class="drawer" aria-label="Menü">
+        <span>Agentur</span>
+        {agentur.map((i) => <a class="sub" href={i.href} {...ext(i.external)}>{i.label}</a>)}
+        <a href="/blog/">Blog</a>
+      </nav>
+    </details>
+  </div>
+</header>

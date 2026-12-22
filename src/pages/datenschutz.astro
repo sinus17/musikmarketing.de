@@ -1,0 +1,27 @@
+---
+// DRAFT - NEEDS LEGAL REVIEW. Not checked by a lawyer. Describes only what this site does:
+// Netlify hosting, consent-based Google Analytics, external links and click-to-load YouTube.
+// Also verify before release: Netlify data processing agreement, Google Analytics retention settings.
+import Base from '../layouts/Base.astro';
+import { breadcrumbs } from '../lib/site';
+import { CONTACT_EMAIL } from '../config.mjs';
+---
+<Base title="Datenschutzerklärung | Musikmarketing.de" description="Welche Daten musikmarketing.de verarbeitet: Hosting, Google Analytics nach Einwilligung und externe Links." path="/datenschutz/" jsonLd={[breadcrumbs(['Datenschutz', '/datenschutz/'])]}>
+  <div class="page legal-page"><div class="container narrow">
+    <h1>Datenschutzerklärung</h1>
+    <h2>1. Verantwortlicher</h2>
+    <p>SwipeUp Marketing, Philipp Lützenburger<br />Äußere Münchener Straße 78, 83026 Rosenheim, Deutschland<br />Telefon: +49 8031 4000881{CONTACT_EMAIL && <><br />E-Mail: {CONTACT_EMAIL}</>}</p>
+    <h2>2. Hosting</h2>
+    <p>Diese Website wird bei Netlify (Netlify, Inc., USA) gehostet. Beim Aufruf einer Seite verarbeitet der Hoster technische Daten in Server-Protokollen, insbesondere IP-Adresse, Datum und Uhrzeit, aufgerufene Adresse sowie Angaben zu Browser und Betriebssystem. Das ist nötig, um die Website auszuliefern und abzusichern. Rechtsgrundlage ist unser berechtigtes Interesse an einem sicheren Betrieb (Art. 6 Abs. 1 lit. f DSGVO). Dabei können Daten in die USA übertragen werden.</p>
+    <h2>3. Google Analytics</h2>
+    <p>Wenn du im Cookie-Hinweis auf „Akzeptieren“ klickst, nutzen wir Google Analytics, einen Dienst der Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland. Google Analytics setzt Cookies (zum Beispiel „_ga“) und erfasst, welche Seiten aufgerufen werden, sowie Angaben zu Gerät, Browser und ungefährem Standort. Dabei können Daten in die USA übertragen werden.</p>
+    <p>Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG). Ohne Einwilligung wird Google Analytics nicht geladen. Du kannst sie jederzeit mit Wirkung für die Zukunft widerrufen: über „Cookie-Einstellungen“ am Ende jeder Seite.</p>
+    <h2>4. Speicherung deiner Auswahl</h2>
+    <p>Deine Entscheidung im Cookie-Hinweis speichern wir lokal in deinem Browser (localStorage), damit wir nicht bei jedem Aufruf erneut fragen. Du kannst sie durch Löschen der Website-Daten in deinem Browser entfernen.</p>
+    <h2>5. Externe Links und YouTube-Videos</h2>
+    <p>Diese Website verlinkt auf Angebote Dritter, zum Beispiel YouTube, Spotify, Instagram, TikTok, LinkedIn, song.so und swipeup-marketing.com. Erst wenn du einen solchen Link anklickst, werden Daten an den jeweiligen Anbieter übertragen; dort gilt dessen Datenschutzerklärung.</p>
+    <p>Videos zeigen zunächst nur ein Vorschaubild, das auf unserem eigenen Server liegt. Erst mit deinem Klick wird das Video von youtube-nocookie.com (Google) geladen. Dabei erhält Google unter anderem deine IP-Adresse.</p>
+    <h2>6. Deine Rechte</h2>
+    <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch (Art. 15 bis 21 DSGVO). Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren.</p>
+  </div></div>
+</Base>

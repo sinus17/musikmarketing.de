@@ -1,73 +1,40 @@
-# React + TypeScript + Vite
+# musikmarketing.de
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Static site built with Astro. The build needs no database, network or secret. Node version: see `.nvmrc`.
 
-Currently, two official plugins are available:
+## Commands
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- `npm ci` installs the dependencies.
+- `npm run dev` starts the local dev server.
+- `npm run build` writes the site to `dist/`.
+- `npm test` checks the built site (run `npm run build` first).
+- `npm run check:release` fails while details that only the owner can supply are missing.
 
-## React Compiler
+## Add an article
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Create `src/content/blog/<slug>.html`. It is served at `/blog/<slug>/`.
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```html
+---
+title: Titel des Artikels
+description: Ein bis zwei Sätze für Suchergebnisse und Vorschauen.
+author: musikmarketing.de
+published: 2027-01-15T09:00:00+01:00
+created: 2027-01-15T09:00:00+01:00
+tags:
+  - Spotify
+---
+<p>Text als HTML. Kein H1: die Überschrift kommt aus `title`.</p>
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Optional fields: `seoTitle`, `updated`, `cover` (local path), `note`. Wrap a table in
+`<div class="table-scroll" tabindex="0" role="region" aria-label="Tabelle: …">`.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+`npm test` compares the articles from the export in `../relaunch-2027/baseline/` with their built pages, so it
+needs that folder next to this repository. `npm run import:posts` rebuilds those articles from the export and
+overwrites manual edits to them; lasting corrections belong in `scripts/content-edits.mjs`.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+## Release check
+
+`npm run check:release` checks `CONTACT_EMAIL` and `ARBITRATION_STATEMENT` in `src/config.mjs`.
+The privacy page also needs a legal review before release.

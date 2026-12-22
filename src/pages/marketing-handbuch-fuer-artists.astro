@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import body from '../content/pages/handbuch.html?raw';
+import { breadcrumbs } from '../lib/site';
+import '../styles/ported.css';
+---
+<Base
+  title="Marketing Handbuch für Artists | Musikmarketing.de"
+  description="Das komplette Marketing Handbuch für Independent Artists. Alle Strategien, Tools und Tipps an einem Ort."
+  keywords="Marketing Handbuch, Artist Marketing, Musikmarketing Guide, Marketing für Musiker"
+  path="/marketing-handbuch-fuer-artists/"
+  jsonLd={[breadcrumbs(['Marketing Handbuch für Artists', '/marketing-handbuch-fuer-artists/'])]}
+>
+  <Fragment set:html={body} />
+</Base>

@@ -1,0 +1,72 @@
+---
+import Base from '../layouts/Base.astro';
+import Pager from '../components/Pager.astro';
+import body from '../content/pages/home.html?raw';
+import videos from '../data/videos.json';
+import { getPosts, postUrl, formatDate, organization, abs } from '../lib/site';
+import '../styles/ported.css';
+import { SITE, SITE_NAME } from '../config.mjs';
+
+const [before, rest] = body.split('<!--VIDEOS-->');
+const [middle, after] = rest.split('<!--POSTS-->');
+const posts = (await getPosts()).slice(0, 60);
+const perPage = 12;
+const yt = 'data-yt="Qwb08LqxoRI"';
+const facade = (html: string) => html.replace(/<div data-yt="([\w-]{11})" data-title="([^"]*)"><\/div>/g,
+  (_, id, title) => `<a class="yt" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener noreferrer" data-yt="${id}" aria-label="Video abspielen: ${title}"><img src="/thumbs/yt/${id}.jpg" alt="" width="640" height="360" loading="lazy"></a>`);
+if (!body.includes(yt)) throw new Error('home.html: video placeholder missing');
+const description = 'Musikmarketing 2026: Komplette Strategie für Independent Artists. Meta Ads, TikTok Marketing, Spotify Promotion & Fan-CRM. Lerne, wie du mit €500/Monat 10.000+ Hörer erreichst. Inklusive 30-Tage-Plan & bewährten Frameworks. Kostenlos & sofort umsetzbar.';
+---
+<Base
+  title="Musikmarketing für Artists 2026: Komplette Strategie | Meta Ads, TikTok & Spotify"
+  description={description}
+  path="/"
+  keywords="Musikmarketing 2026, Musikmarketing Deutschland, Meta Ads für Musiker, TikTok Ads Musik, Spotify Marketing, Artist Marketing, Social Media Marketing, Fan-CRM, Musik Promotion"
+  ogTitle="Musikmarketing für Artists 2026: Komplette Strategie | Meta Ads & TikTok"
+  ogDescription="Musikmarketing 2026: Komplette Strategie für Independent Artists. Meta Ads, TikTok Marketing, Spotify Promotion & Fan-CRM. Lerne, wie du mit €500/Monat 10.000+ Hörer erreichst."
+  jsonLd={[organization, { '@type': 'WebSite', '@id': `${SITE}/#website`, url: abs('/'), name: SITE_NAME, description: 'Musikmarketing Strategien, Tipps und professionelle Dienstleistungen', inLanguage: 'de', publisher: { '@id': `${SITE}/#organization` } }]}
+>
+  <Fragment set:html={before} />
+
+  <section class="videos">
+    <div class="container">
+      <p class="videos-title">Neueste Videos</p>
+      <div class="grid cols-3">
+        {videos.map((v) => (
+          <a class="video-card" href={`https://www.youtube.com/watch?v=${v.id}`} target="_blank" rel="noopener noreferrer">
+            <div class="thumb"><img src={`/thumbs/yt/${v.id}.jpg`} alt="" width="640" height="360" loading="lazy" /><span class="play"></span></div>
+            <div class="card-body">
+              <p class="title clamp2">{v.title}</p>
+              <p class="text clamp2">{v.description}</p>
+              <p class="date">{formatDate(v.date)}</p>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <Fragment set:html={facade(middle)} />
+
+  <section class="latest">
+    <div class="container">
+      <h2>Weitere Artikel zum Musikmarketing</h2>
+      <Pager name="seite" pages={Math.ceil(posts.length / perPage)}>
+        <div class="grid cols-4">
+          {posts.map((p, i) => (
+            <a class="post-card" href={postUrl(p)} data-page={Math.floor(i / perPage) + 1}>
+              {p.data.cover && <div class="cover" style={`background-image:url(${p.data.cover})`}></div>}
+              <div class="card-body">
+                <p class="title">{p.data.title}</p>
+                <p class="text">{p.data.description}</p>
+                <p class="date">{formatDate(p.data.published)}</p>
+              </div>
+            </a>
+          ))}
+        </div>
+      </Pager>
+    </div>
+  </section>
+
+  <Fragment set:html={after} />
+</Base>

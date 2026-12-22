@@ -1,0 +1,70 @@
+// Consent-gated Google Analytics and click-to-load YouTube embeds. Nothing third-party loads before a click.
+(function () {
+  var KEY = 'mm-consent';
+  var banner = document.getElementById('consent');
+  var id = banner && banner.getAttribute('data-ga');
+  var loaded = false;
+
+  function read() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+  function save(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
+
+  function loadAnalytics() {
+    if (loaded || !id) return;
+    loaded = true;
+    window['ga-disable-' + id] = false;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date());
+    window.gtag('config', id);
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+    document.head.appendChild(s);
+  }
+
+  function removeCookies() {
+    var domains = ['', location.hostname, '.' + location.hostname.replace(/^www\./, '')];
+    document.cookie.split(';').forEach(function (c) {
+      var name = c.split('=')[0].trim();
+      if (name.indexOf('_ga') !== 0) return;
+      domains.forEach(function (d) {
+        document.cookie = name + '=; Max-Age=0; path=/' + (d ? '; domain=' + d : '');
+      });
+    });
+  }
+
+  if (banner) {
+    var choice = read();
+    if (choice === 'granted') loadAnalytics();
+    else if (choice !== 'denied') banner.hidden = false;
+
+    document.querySelectorAll('[data-consent-open]').forEach(function (b) {
+      b.hidden = false;
+      b.addEventListener('click', function () { banner.hidden = false; });
+    });
+    banner.querySelectorAll('[data-consent]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var v = b.getAttribute('data-consent');
+        save(v);
+        banner.hidden = true;
+        if (v === 'granted') return loadAnalytics();
+        window['ga-disable-' + id] = true;
+        removeCookies();
+        if (loaded) location.reload();
+      });
+    });
+  }
+
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[data-yt]');
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    var f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + a.getAttribute('data-yt') + '?autoplay=1';
+    f.title = 'YouTube-Video';
+    f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+    f.allowFullscreen = true;
+    f.className = 'yt';
+    a.replaceWith(f);
+  });
+})();

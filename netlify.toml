@@ -2,33 +2,11 @@
 command = "npm run build"
 publish = "dist"
 
-# Environment variables for Netlify
-# IMPORTANT: Set these in Netlify UI under Site Settings → Build & Deploy → Environment
-[build.environment]
-# These are public Supabase keys (safe to expose)
-VITE_SUPABASE_URL = "https://tiofwmkrbnxgmolifcgw.supabase.co"
-VITE_SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRpb2Z3bWtyYm54Z21vbGlmY2d3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjAyOTI0NDksImV4cCI6MjA3NTg2ODQ0OX0.-IA1Wp3b45n0rDFHJoG1rce8LwT7yXcDgzUnt1gloxo"
-
-# Enable prerendering for better SEO
-[build.processing]
-skip_processing = false
-
-[build.processing.html]
-pretty_urls = true
-
-# Prerender for crawlers
-[[plugins]]
-package = "@netlify/plugin-sitemap"
-
-# Redirect SPA to index.html
-[[redirects]]
-from = "/*"
-to = "/index.html"
-status = 200
-
-# Custom headers for better SEO
 [[headers]]
 for = "/*"
 [headers.values]
-X-Robots-Tag = "index, follow"
 X-Content-Type-Options = "nosniff"
+X-Frame-Options = "SAMEORIGIN"
+Referrer-Policy = "strict-origin-when-cross-origin"
+Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+Content-Security-Policy = "default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.google-analytics.com https://www.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.youtube-nocookie.com; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"

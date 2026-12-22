@@ -1,0 +1,33 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getPosts, postUrl, formatDate, breadcrumbs } from '../../lib/site';
+const posts = await getPosts();
+---
+<Base
+  title="Musikmarketing Blog: Tipps & Strategien für Artists 2026"
+  description="Musikmarketing Blog mit praxiserprobten Tipps: Spotify Promotion, Instagram Marketing, TikTok Strategien & Release-Planung für Independent Artists."
+  keywords="Musikmarketing Blog, Artist Marketing, Spotify Tipps, Social Media für Musiker, Musikpromotion, Instagram Marketing, TikTok für Musiker"
+  path="/blog/"
+  jsonLd={[breadcrumbs(['Blog', '/blog/'])]}
+>
+  <div class="page blog-index">
+    <div class="container">
+      <h1>Musikmarketing Blog</h1>
+      <p class="lead">Praxiserprobte Musikmarketing-Tipps und Strategien für Independent Artists</p>
+      <div class="intro">
+        <p>Willkommen im <strong>Musikmarketing Blog</strong> von musikmarketing.de. Hier findest du aktuelle Artikel, Guides und Strategien rund um <strong>Musikpromotion</strong>, Social Media Marketing und Artist Development. Alle Inhalte basieren auf praktischer Erfahrung aus hunderten erfolgreichen Kampagnen.</p>
+        <p>Themen: Instagram Marketing für Musiker, Spotify Promotion, TikTok Strategien, Release-Planung, Paid Ads für Artists und vieles mehr.</p>
+      </div>
+      <div class="post-list">
+        {posts.map((p) => (
+          <a class="post-row" href={postUrl(p)}>
+            <h2>{p.data.title}</h2>
+            {p.data.description && <p class="excerpt">{p.data.description}</p>}
+            <div class="meta"><span>{formatDate(p.data.published)}</span><span>•</span><span>{p.data.author}</span></div>
+            {p.data.tags.length > 0 && <ul class="tags">{p.data.tags.map((t) => <li>{t}</li>)}</ul>}
+          </a>
+        ))}
+      </div>
+    </div>
+  </div>
+</Base>

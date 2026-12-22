@@ -1,0 +1,15 @@
+---
+// Pagination without JavaScript: radio buttons + CSS. All items are in the HTML.
+interface Props { name: string; pages: number }
+const { name, pages } = Astro.props;
+const numbers = Array.from({ length: pages }, (_, i) => i + 1);
+---
+<div class="pager">
+  {pages > 1 && numbers.map((n) => <input type="radio" name={name} id={`${name}-${n}`} data-page={n} checked={n === 1} aria-label={`Seite ${n}`} />)}
+  <slot />
+  {pages > 1 && <div class="pages">
+    {numbers.map((n) => <label class="arrow prev" for={n > 1 ? `${name}-${n - 1}` : undefined} data-from={n} aria-label="Vorherige Seite">‹</label>)}
+    {numbers.map((n) => <label for={`${name}-${n}`} data-n={n}>{n}</label>)}
+    {numbers.map((n) => <label class="arrow next" for={n < pages ? `${name}-${n + 1}` : undefined} data-from={n} aria-label="Nächste Seite">›</label>)}
+  </div>}
+</div>
