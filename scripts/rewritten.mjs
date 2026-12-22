@@ -7,6 +7,7 @@ export const REWRITTEN = new Set([
   'meta-verbrennt-dein-wertvolles-budget-fuer-deine-release-kam',
   'musikmarketing-budget-roi',
   'spotify-algorithmus-2026',
+  'was-ist-eine-hook-so-funktionieren-hooks-fuer-musik-content-auf-social-media',
 ]);
 
 // Duplicates merged into a rewritten article: old slug -> new slug. Each needs a 301 in public/_redirects.
