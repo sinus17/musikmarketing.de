@@ -247,3 +247,4 @@ a.yt::after { content: "▶"; position: absolute; top: 50%; left: 50%; transform
 /* Imprint, privacy, 404 */
 .legal-page h2 { margin: 32px 0 8px; font-size: 1.25rem; }
 .legal-page p { margin: 0 0 16px; color: #e0e0e0; }
+@media (max-width: 600px) { .article-body :is(th, td) { padding: 8px; font-size: 15px; line-height: 1.5; hyphens: auto; -webkit-hyphens: auto; } }
