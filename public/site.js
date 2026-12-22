@@ -67,4 +67,17 @@
     f.className = 'yt';
     a.replaceWith(f);
   });
+
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[data-spotify]');
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    var f = document.createElement('iframe');
+    f.src = 'https://open.spotify.com/embed/episode/' + a.getAttribute('data-spotify');
+    f.title = 'Podcast-Folge auf Spotify';
+    f.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+    f.className = 'podcast-player';
+    a.replaceWith(f);
+    f.focus();
+  });
 })();
