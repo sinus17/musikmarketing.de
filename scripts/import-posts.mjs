@@ -57,7 +57,7 @@ for (const p of posts) {
   });
 
   body = body.replace(/<iframe\b[\s\S]*?youtube\.com\/embed\/([\w-]{11})[\s\S]*?<\/iframe>/g, (_, id) =>
-    `<a class="yt" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener noreferrer" data-yt="${id}" aria-label="Video auf YouTube abspielen"><img src="/thumbs/yt/${id}.jpg" alt="" width="640" height="360" loading="lazy"></a>`);
+    `<a class="yt" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener noreferrer" data-yt="${id}" aria-label="Video auf YouTube abspielen. Beim Abspielen werden Daten an Google übertragen."><img src="/thumbs/yt/${id}.jpg" alt="" width="640" height="360" loading="lazy"><span class="yt-note">Beim Abspielen werden Daten an Google übertragen.</span></a>`);
 
   // Some exported bodies have unclosed tags. Re-serialize them the way a browser's innerHTML reads them,
   // so that nothing leaks out of the article in the static page.

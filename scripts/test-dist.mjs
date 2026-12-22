@@ -34,6 +34,7 @@ const posts = JSON.parse(readFileSync(join(root, '../relaunch-2027/baseline/post
 // parse5 reads HTML like a browser, including recovery from unclosed tags.
 const children = (n) => n.childNodes ?? [];
 const text5 = (n) => (n.nodeName === '#text' ? n.value : children(n).map(text5).join(''));
+const YT_NOTE = 'Beim Abspielen werden Daten an Google übertragen.';
 const squash = (n) => text5(n).replace(/\s+/g, '');
 const find = (n, cls, trail = []) => {
   if (n.attrs?.some((a) => a.name === 'class' && a.value === cls)) return { node: n, trail };
@@ -54,7 +55,7 @@ check(`text parity of ${posts.length} articles`, posts.flatMap((p) => {
   const want = squash(parse5.parseFragment(html.replace(/<iframe[\s\S]*?<\/iframe>/g, '')));
   const full = parse5.parse(readFileSync(join(dist, 'blog', p.slug, 'index.html'), 'utf8'));
   const body = find(full, 'article-body');
-  const got = body ? squash(body.node) : '';
+  const got = body ? squash(body.node).replaceAll(YT_NOTE.replace(/\s+/g, ''), '') : ''; // the notice is new text
   const cta = find(full, 'cta');
   if (!cta || cta.trail.some((t) => /^(strong|b|em|i|a|u)$/.test(t))) return [`${p.slug}: article markup leaks out of the body`];
   if (want === got) return doc.querySelector('h1')?.textContent.trim() === p.title.trim() ? [] : [`${p.slug}: H1 differs from title`];
@@ -62,6 +63,10 @@ check(`text parity of ${posts.length} articles`, posts.flatMap((p) => {
   while (i < want.length && want[i] === got[i]) i++;
   return [`${p.slug}: differs at ${i}: "${want.slice(i, i + 40)}" / "${got.slice(i, i + 40)}"`];
 }));
+
+const videos = [...pages].flatMap(([p, d]) => d.querySelectorAll('a[data-yt]').map((a) => [p, a]));
+check('every click-to-play video shows the data notice', videos.length
+  ? videos.filter(([, a]) => a.querySelector('.yt-note')?.textContent !== YT_NOTE).map(([p]) => p) : ['no videos found']);
 
 // Wide tables, self-links, ToneDen (closed on 1 December 2026)
 const articles = [...pages].filter(([p]) => /^\/blog\/.+/.test(p));

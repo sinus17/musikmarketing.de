@@ -13,7 +13,7 @@ const posts = (await getPosts()).slice(0, 60);
 const perPage = 12;
 const yt = 'data-yt="Qwb08LqxoRI"';
 const facade = (html: string) => html.replace(/<div data-yt="([\w-]{11})" data-title="([^"]*)"><\/div>/g,
-  (_, id, title) => `<a class="yt" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener noreferrer" data-yt="${id}" aria-label="Video abspielen: ${title}"><img src="/thumbs/yt/${id}.jpg" alt="" width="640" height="360" loading="lazy"></a>`);
+  (_, id, title) => `<a class="yt" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener noreferrer" data-yt="${id}" aria-label="Video abspielen: ${title}. Beim Abspielen werden Daten an Google übertragen."><img src="/thumbs/yt/${id}.jpg" alt="" width="640" height="360" loading="lazy"><span class="yt-note">Beim Abspielen werden Daten an Google übertragen.</span></a>`);
 if (!body.includes(yt)) throw new Error('home.html: video placeholder missing');
 const description = 'Musikmarketing 2026: Komplette Strategie für Independent Artists. Meta Ads, TikTok Marketing, Spotify Promotion & Fan-CRM. Lerne, wie du mit €500/Monat 10.000+ Hörer erreichst. Inklusive 30-Tage-Plan & bewährten Frameworks. Kostenlos & sofort umsetzbar.';
 ---
