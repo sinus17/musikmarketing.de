@@ -1,5 +1,6 @@
 // Checks the built site in dist/. Run after `npm run build`.
 import { toYear } from './year.mjs';
+import { REWRITTEN, MERGED } from './rewritten.mjs';
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, relative } from 'node:path';
@@ -28,7 +29,13 @@ function check(name, problems) {
 // 1. URLs from the baseline sitemap
 const baseline = readFileSync(join(root, 'test/sitemap-urls-2026-12-22.txt'), 'utf8').split('\n').filter(Boolean);
 const slashed = (u) => new URL(u).pathname.replace(/\/?$/, '/');
-check(`all ${baseline.length} baseline URLs exist`, baseline.length === 79 ? baseline.filter((u) => !pages.has(slashed(u))) : ['baseline list must have 79 URLs']);
+const rules = readFileSync(join(dist, '_redirects'), 'utf8').split('\n').map((l) => l.trim().split(/\s+/));
+const redirected = (path, to) => [path, path.replace(/\/$/, '')].every((p) => rules.some(([from, target, code]) => from === p && target === to && code === '301'));
+check(`all ${baseline.length} baseline URLs exist or redirect to their new article`, baseline.length === 79 ? baseline.filter((u) => {
+  const path = slashed(u);
+  const target = MERGED[path.replace(/^\/blog\/|\/$/g, '')];
+  return target ? pages.has(path) || !pages.has(`/blog/${target}/`) || !redirected(path, `/blog/${target}/`) : !pages.has(path);
+}) : ['baseline list must have 79 URLs']);
 
 // 2. Article text parity with the export
 const posts = JSON.parse(readFileSync(join(root, '../relaunch-2027/baseline/posts-export-2026-12-22.json'), 'utf8'));
@@ -46,7 +53,8 @@ const find = (n, cls, trail = []) => {
   return null;
 };
 const norm = (s) => s.replace(/<[^>]+>/g, '').replaceAll('&amp;', '&').replace(/\s+/g, ' ').trim().toLowerCase();
-check(`text parity of ${posts.length} articles`, posts.flatMap((p) => {
+const ported = posts.filter((p) => !REWRITTEN.has(p.slug) && !MERGED[p.slug]);
+check(`text parity of ${ported.length} articles`, ported.flatMap((p) => {
   const doc = pages.get(`/blog/${p.slug}/`);
   if (!doc) return [`${p.slug}: page missing`];
   let html = p.content;
@@ -69,9 +77,9 @@ const videos = [...pages].flatMap(([p, d]) => d.querySelectorAll('a[data-yt]').m
 check('every click-to-play video shows the data notice', videos.length
   ? videos.filter(([, a]) => a.querySelector('.yt-note')?.textContent !== YT_NOTE).map(([p]) => p) : ['no videos found']);
 
-// Podcast episodes and YouTube videos keep their published titles.
+// Podcast episodes and YouTube videos keep their published titles. Rewritten articles may date their sources in the text.
 check('no outdated year label in titles, descriptions, headings or text', [...pages].filter(([p]) => p !== '/podcast/').flatMap(([p, d]) => {
-  const bits = [d.querySelector('title')?.textContent, ...d.querySelectorAll('meta[content]').map((m) => m.getAttribute('content')).filter((c) => !/^\d{4}-\d\d|^https?:/.test(c)), ...(d.querySelectorAll('h1,h2,h3,h4,.article-body').map((n) => n.innerHTML))];
+  const bits = [d.querySelector('title')?.textContent, ...d.querySelectorAll('meta[content]').map((m) => m.getAttribute('content')).filter((c) => !/^\d{4}-\d\d|^https?:/.test(c)), ...(d.querySelectorAll(REWRITTEN.has(p.split('/')[2]) ? 'h1,h2,h3,h4' : 'h1,h2,h3,h4,.article-body').map((n) => n.innerHTML))];
   return bits.filter((b) => b && toYear(b) !== b).map((b) => `${p}: ${b.replace(/<[^>]+>/g, '').slice(0, 80)}`);
 }));
 
@@ -129,6 +137,22 @@ check('valid JSON-LD', indexable.flatMap(([p, d]) => {
   return need.filter((t) => !types.includes(t)).map((t) => `${p}: ${t} missing`);
 }));
 
+// Rewritten articles: named author, visible revision date, video data, no leftovers from the old generator
+check(`${REWRITTEN.size} rewritten articles follow the format`, [...REWRITTEN].flatMap((slug) => {
+  const d = pages.get(`/blog/${slug}/`);
+  if (!d) return [`${slug}: page missing`];
+  const body = d.querySelector('.article-body');
+  const ld = d.querySelectorAll('script[type="application/ld+json"]').map((s) => JSON.parse(s.rawText));
+  return [
+    ld.find((o) => o['@type'] === 'BlogPosting')?.author?.url ? '' : 'author without profile',
+    d.querySelector('.meta')?.textContent.includes('Aktualisiert') ? '' : 'no revision date',
+    body.querySelectorAll('a[data-yt]').length === ld.filter((o) => o['@type'] === 'VideoObject').length ? '' : 'video without VideoObject',
+    body.querySelector('a[data-yt]') ? '' : 'no video',
+    body.querySelectorAll('a[data-yt]').every((v) => v.parentNode.classList.contains('video')) ? '' : 'video without .video frame',
+    body.querySelector('[style], iframe, h1') ? 'style, iframe or h1 in body' : '',
+  ].filter(Boolean).map((m) => `${slug}: ${m}`);
+}));
+
 // 7. Internal links, anchors, local assets
 const broken = [];
 for (const [path, doc] of all) {
@@ -180,7 +204,7 @@ for (const f of files.filter((f) => f.endsWith('.css'))) if (/url\(\s*['"]?(http
 check('no third-party request in HTML or CSS', third);
 
 // 11. Routing. Only the operator's legal pages may be external targets.
-const LEGAL = ['https://swipeup-marketing.com/impressum', 'https://swipeup-marketing.com/datenschutz'];
+const LEGAL = ['https://swipeup-marketing.com/impressum', 'https://swipeup-marketing.com/datenschutz#musikmarketing-de'];
 check('404 page, no /admin, no SPA fallback', [
   ...(pages.has('/404.html') ? [] : ['404.html missing']),
   ...(files.some((f) => /^admin\b/.test(relative(dist, f))) ? ['/admin exists'] : []),

@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import { breadcrumbs, getPosts, postUrl, person, AUTHOR, AUTHOR_PATH } from '../lib/site';
+const articles = (await getPosts()).filter((p) => p.data.author === AUTHOR);
+const jsonLd = [
+  { '@type': 'ProfilePage', mainEntity: { ...person, jobTitle: 'Gründer und Geschäftsführer', worksFor: { '@type': 'Organization', name: 'SwipeUp Marketing', url: 'https://swipeup-marketing.com/' }, knowsAbout: ['Musikmarketing', 'Meta Ads', 'Spotify-Kampagnen', 'Ticketverkauf für Touren'] } },
+  breadcrumbs(['Über Philipp Lützenburger', AUTHOR_PATH]),
+];
+---
+<Base
+  title="Philipp Lützenburger: Musikmarketing mit Meta Ads | Musikmarketing.de"
+  description="Philipp Lützenburger ist Gründer der Agentur SwipeUp Marketing und erklärt auf musikmarketing.de, wie Artists mit Werbeanzeigen Hörer und Publikum finden."
+  path={AUTHOR_PATH}
+  jsonLd={jsonLd}
+>
+  <div class="page article-page">
+    <article class="container narrow">
+      <h1>Philipp Lützenburger</h1>
+      <div class="article-body">
+        <p>Philipp Lützenburger ist Gründer und Geschäftsführer von SwipeUp Marketing, einer Agentur für Musikmarketing aus Rosenheim. Sein Schwerpunkt sind Meta Ads, also Werbeanzeigen auf Instagram und Facebook, für Artists, Labels und Touren.</p>
+        <h2>Woher die Erfahrung kommt</h2>
+        <ul>
+          <li>Philipp und sein Team haben nach eigenen Angaben mehr als 3 Millionen Euro Werbebudget verwaltet (Stand: Oktober 2026, <a href="https://www.youtube.com/watch?v=V1f80Uhc3Cc" target="_blank" rel="noopener noreferrer">Video, englisch</a>).</li>
+          <li>Mit Kampagnen für Touren und Konzerte wurden nach eigenen Angaben mehr als 100.000 Tickets profitabel verkauft (<a href="https://www.youtube.com/watch?v=RNVXBArsN_A&amp;t=20s" target="_blank" rel="noopener noreferrer">Video, 0:20</a>).</li>
+          <li>Auf dem YouTube-Kanal <a href="https://www.youtube.com/@philipp.swipeup" target="_blank" rel="noopener noreferrer">@philipp.swipeup</a> zeigt er Kampagnen, Zahlen und auch das, was nicht funktioniert hat.</li>
+        </ul>
+        <h2>Eigene Produkte und Interessen</h2>
+        <p>SwipeUp Marketing verkauft Musikmarketing als Dienstleistung. song.so ist ein Werkzeug für Smartlinks und Kampagnen, das bei SwipeUp entstanden ist. Beides gehört zu Philipp. Wenn ein Artikel eines davon erwähnt, steht das dabei. Mehr dazu in der <a href="/methodik/">Methodik</a>.</p>
+        {articles.length > 0 && <Fragment><h2>Artikel von Philipp</h2><ul>{articles.map((p) => <li><a href={postUrl(p)}>{p.data.title}</a></li>)}</ul></Fragment>}
+        <h2>Kontakt</h2>
+        <p>Per E-Mail an <a href="mailto:info@swipeup-marketing.com">info@swipeup-marketing.com</a> oder über <a href="https://www.linkedin.com/in/philipp-luetzenburger/" target="_blank" rel="noopener noreferrer">LinkedIn</a>.</p>
+      </div>
+    </article>
+  </div>
+</Base>
