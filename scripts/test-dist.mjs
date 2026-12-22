@@ -60,7 +60,7 @@ check(`text parity of ${ported.length} articles`, ported.flatMap((p) => {
   let html = p.content;
   const h1 = html.match(/^\s*<h1[^>]*>([\s\S]*?)<\/h1>/);
   if (h1 && norm(h1[1]) === norm(p.title)) html = html.slice(h1[0].length);
-  html = toYear(applyEdits(p.slug, html));
+  html = toYear(applyEdits(p.slug, html)).replaceAll('**', ''); // leftover Markdown is dropped on import
   const want = squash(parse5.parseFragment(html.replace(/<iframe[\s\S]*?<\/iframe>/g, '')));
   const full = parse5.parse(readFileSync(join(dist, 'blog', p.slug, 'index.html'), 'utf8'));
   const body = find(full, 'article-body');
@@ -192,6 +192,16 @@ const sitemap = readFileSync(join(dist, 'sitemap.xml'), 'utf8');
 const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 const want = indexable.map(([p]) => SITE + p);
 check('sitemap matches the indexable pages', [...want.filter((u) => !locs.includes(u)).map((u) => 'missing ' + u), ...locs.filter((u) => !want.includes(u)).map((u) => 'extra ' + u), ...(new Set(locs).size === locs.length ? [] : ['duplicate entry'])]);
+
+// 8b. Leftover Markdown in text, attributes and structured data
+const md = /\*\*|(^|\s)#{2,6}\s|\]\(https?:/;
+check('no leftover Markdown in text, meta tags or structured data', all.flatMap(([path, doc]) => {
+  const vals = [oneLine(doc.querySelector('title')), oneLine(doc.querySelector('body'))];
+  for (const el of doc.querySelectorAll('[content], [title], [alt], [aria-label]'))
+    for (const a of ['content', 'title', 'alt', 'aria-label']) vals.push(el.getAttribute(a) ?? '');
+  for (const s of doc.querySelectorAll('script[type="application/ld+json"]')) vals.push(s.rawText);
+  return vals.filter((v) => md.test(v)).map((v) => `${path}: ${v.match(md)[0]} … ${v.slice(Math.max(0, v.search(md) - 30), v.search(md) + 40)}`);
+}));
 
 // 9. Secrets, removed services, addresses
 const forbidden = [/supabase/i, /eyJ[\w-]{15,}\./, /AIza[\w-]{30}/, /\bsk-[\w-]{20,}/, /VITE_[A-Z]/, /info@musikmarketing\.de/i];
