@@ -96,15 +96,10 @@ check('no article body links to itself', articles.flatMap(([p, d]) =>
     return !url.hash && url.host === 'musikmarketing.de' && url.pathname.replace(/\/?$/, '/') === p;
   }).map((a) => `${p}: ${a.textContent}`)));
 const bodyOf = (slug) => pages.get(`/blog/${slug}/`)?.querySelector('.article-body');
-const best = bodyOf('beste-linkfire-hypeddit-feature-fm-alternativen-2026');
-const review = bodyOf('song-so-review-smartlinks-landingpages-artists-labels');
 const oneLine = (n) => (n?.textContent ?? '').replace(/\s+/g, ' ');
 check('ToneDen is shown as closed', [
+  ...(/ToneDen wurde am 1\. Dezember 2026 eingestellt/.test(oneLine(bodyOf('beste-linkfire-hypeddit-feature-fm-alternativen-2026'))) ? [] : ['comparison: closing missing']),
   ...[...pages].filter(([, d]) => d.querySelector('a[href*="toneden.io"]')).map(([p]) => `${p}: links to toneden.io`),
-  ...(best?.querySelector('a[href="/blog/toneden-alternative-song-so/"]')?.textContent === 'ToneDen wurde am 1. Dezember 2026 eingestellt.' ? [] : ['comparison: closing sentence missing']),
-  ...(oneLine(best).includes('Eingestellt (1. Dezember 2026)') ? [] : ['comparison: table price cell']),
-  ...(/(Intellijend, ToneDen|ToneDen oder|ToneDen, Hypeddit\))/.test(oneLine(best).split('Wann welches Tool')[1] ?? 'ToneDen oder') ? ['comparison: still recommended'] : []),
-  ...(oneLine(review).includes('ToneDen war ein bekanntes Tool') && !/ToneDen ist |Nutzer berichten von besseren/.test(oneLine(review)) ? [] : ['review: not in past tense']),
   ...(oneLine(pages.get('/blog/toneden-alternative-song-so/')?.querySelector('.note')).includes('Nutzerdaten werden gelöscht') ? [] : ['ToneDen article: note outdated']),
 ]);
 

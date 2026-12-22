@@ -1,6 +1,7 @@
 // Phase 2. Rewritten articles no longer come from the export:
 // import-posts.mjs leaves them alone and the text parity test skips them.
 export const REWRITTEN = new Set([
+  'beste-linkfire-hypeddit-feature-fm-alternativen-2026',
   'die-beste-meta-ads-strategie-fuer-spotify-musik-ads-2026',
   'die-besten-platzierungen-einstellungen-fuer-meta-ads-fuer-spotify',
   'mehr-tickets-verkaufen-mit-meta-ads-touren-konzerte-und-festivals',
@@ -12,6 +13,9 @@ export const REWRITTEN = new Set([
 
 // Duplicates merged into a rewritten article: old slug -> new slug. Each needs a 301 in public/_redirects.
 export const MERGED = {
+  'feature-fm-alternative-song-so': 'beste-linkfire-hypeddit-feature-fm-alternativen-2026',
+  'submithub-alternative-song-so': 'beste-linkfire-hypeddit-feature-fm-alternativen-2026',
+  'song-so-review-smartlinks-landingpages-artists-labels': 'beste-linkfire-hypeddit-feature-fm-alternativen-2026',
   'mehr-tickets-verkaufen-mit-werbeanzeigen-die-echte-strategie-fuer-ausverkaufte-shows': 'mehr-tickets-verkaufen-mit-meta-ads-touren-konzerte-und-festivals',
   'spotify-algorithmus-2026-erklaert': 'spotify-algorithmus-2026',
   'spotify-algorithmus-2026-so-funktioniert-er': 'spotify-algorithmus-2026',
