@@ -11,6 +11,7 @@ export const REWRITTEN = new Set([
   'meta-verbrennt-dein-wertvolles-budget-fuer-deine-release-kam',
   'musikmarketing-budget-roi',
   'spotify-algorithmus-2026',
+  'spotify-marketing-streams',
   'toneden-alternative-song-so',
   'was-ist-eine-hook-so-funktionieren-hooks-fuer-musik-content-auf-social-media',
   'wie-du-10k-spotify-pre-saves-sammelst-neue-strategie-2026',
@@ -18,6 +19,9 @@ export const REWRITTEN = new Set([
 
 // Duplicates merged into a rewritten article: old slug -> new slug. Each needs a 301 in public/_redirects.
 export const MERGED = {
+  'mehr-spotify-hoererinnen-gewinnen-der-komplette-musikmarketing-leitfaden': 'spotify-marketing-streams',
+  'spotify-growth-hacking-11-taktiken': 'spotify-marketing-streams',
+  'spotify-marketing-musiker-2026': 'spotify-marketing-streams',
   'spotify-countdown-pages-wie-du-10-000-pre-saves-fuer-dein-release-sammelst-die-komplette-strategie-2026': 'wie-du-10k-spotify-pre-saves-sammelst-neue-strategie-2026',
   'warum-spotify-pre-save-kampagnen-nutzlos-sind': 'wie-du-10k-spotify-pre-saves-sammelst-neue-strategie-2026',
   'feature-fm-alternative-song-so': 'beste-linkfire-hypeddit-feature-fm-alternativen-2026',
