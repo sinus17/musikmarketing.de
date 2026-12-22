@@ -26,10 +26,13 @@ const webPage = {
   ogTitle={title}
   jsonLd={[organization, { '@type': 'WebSite', '@id': `${SITE}/#website`, url: abs('/'), name: SITE_NAME, description: 'Musikmarketing Strategien, Tipps und professionelle Dienstleistungen', inLanguage: 'de', publisher: { '@id': `${SITE}/#organization` } }, webPage, ...videoObjects(body)]}
 >
-  <div class="page article-page">
-    <article class="container narrow">
-      <h1>Musikmarketing: Wie du mit deiner Musik Hörer und Fans gewinnst</h1>
+  <div class="page article-page home">
+    <div class="hero container">
+      <h1>Musikmarketing:<br /> Wie du mit deiner Musik Hörer und Fans gewinnst</h1>
       <div class="meta"><span>Aktualisiert am {formatDate(revised)}</span><span>•</span><a href={AUTHOR_PATH} rel="author">{AUTHOR}</a><span>•</span><a href="/methodik/">So entstehen unsere Artikel</a></div>
+      <div class="hero-words" aria-hidden="true"><div><span>entdecken</span><span>wieder anhören</span><span>Fans werden</span></div></div>
+    </div>
+    <article class="container narrow">
       <div class="article-body" set:html={body} />
     </article>
   </div>
