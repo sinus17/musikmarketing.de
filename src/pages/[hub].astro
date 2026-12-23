@@ -1,4 +1,5 @@
 ---
+import { SHARE_IMAGE } from '../config.mjs';
 // Overview pages: src/content/hubs/<slug>.html at /<slug>/
 import type { GetStaticPaths } from 'astro';
 import { getCollection } from 'astro:content';
@@ -13,7 +14,7 @@ const { page } = Astro.props;
 const d = page.data;
 const path = `/${page.id}/`;
 const label = HUBS.find((h) => h.path === path)?.label ?? d.title;
-const image = d.cover ?? '/musikmarketing.png';
+const image = d.cover ?? SHARE_IMAGE;
 const article = {
   '@type': 'Article',
   headline: d.title,
