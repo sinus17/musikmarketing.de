@@ -1,4 +1,5 @@
 ---
+import { SHARE_IMAGE } from '../../config.mjs';
 import type { GetStaticPaths } from 'astro';
 import Base from '../../layouts/Base.astro';
 import { getPosts, postUrl, formatDate, lastChange, related, breadcrumbs, organization, abs, AUTHOR, AUTHOR_PATH, person, videoObjects, hubOf, type Post } from '../../lib/site';
@@ -15,7 +16,7 @@ const hub = hubOf(post);
 const path = postUrl(post);
 const title = d.seoTitle ?? `${d.title} | Musikmarketing.de`;
 const description = d.description || d.title;
-const image = d.cover ?? '/musikmarketing.png';
+const image = d.cover ?? SHARE_IMAGE;
 const posting = {
   '@type': 'BlogPosting',
   headline: d.title,
