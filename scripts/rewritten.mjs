@@ -2,6 +2,7 @@
 // import-posts.mjs leaves them alone and the text parity test skips them.
 export const REWRITTEN = new Set([
   'beste-linkfire-hypeddit-feature-fm-alternativen-2026',
+  'clipping-musikmarketing',
   'die-beste-meta-ads-strategie-fuer-spotify-musik-ads-2026',
   'die-besten-platzierungen-einstellungen-fuer-meta-ads-fuer-spotify',
   'hypeddit-alternative-song-so',

@@ -1,6 +1,8 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { SITE, SITE_NAME } from '../config.mjs';
-import videoMeta from '../data/video-meta.json';
+import ownVideos from '../data/video-meta.json';
+// Embedded videos from other channels, kept by hand: import-videos.mjs only writes the own ones.
+import externalVideos from '../data/video-external.json';
 
 export type Post = CollectionEntry<'blog'>;
 export type Hub = CollectionEntry<'hubs'>;
@@ -60,7 +62,7 @@ export const person = {
 
 /** VideoObject data for every video embedded in an article body. */
 export const videoObjects = (html: string) => [...html.matchAll(/data-yt="([\w-]{11})"/g)].flatMap(([, id]) => {
-  const v = (videoMeta as Record<string, { title: string; description: string; date: string; published: string; seconds: number }>)[id];
+  const v = ({ ...ownVideos, ...externalVideos } as Record<string, { title: string; description: string; date: string; published: string; seconds: number }>)[id];
   return v ? [{
     '@type': 'VideoObject',
     name: v.title,
