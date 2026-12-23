@@ -141,6 +141,10 @@ check('valid JSON-LD', indexable.flatMap(([p, d]) => {
   return need.filter((t) => !types.includes(t)).map((t) => `${p}: ${t} missing`);
 }));
 
+check('every date in structured data has a time and a time zone', [...pages].flatMap(([p, d]) =>
+  d.querySelectorAll('script[type="application/ld+json"]').flatMap((s) => [...s.rawText.matchAll(/"(uploadDate|datePublished|dateModified)":"([^"]*)"/g)])
+    .filter(([, , v]) => !/^\d{4}-\d\d-\d\dT[\d:.]+(Z|[+-]\d\d:\d\d)$/.test(v)).map(([, k, v]) => `${p}: ${k} ${v}`)));
+
 // Rewritten articles: named author, visible revision date, video data, no leftovers from the old generator
 const HUB_PATHS = readdirSync(join(root, 'src/content/hubs')).map((f) => `/${f.replace(/\.html$/, '')}/`);
 check(`${REWRITTEN.size} rewritten articles and ${HUB_PATHS.length} overview page(s) follow the format`, [...[...REWRITTEN].map((s) => `/blog/${s}/`), ...HUB_PATHS].flatMap((slug) => {

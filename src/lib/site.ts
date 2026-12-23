@@ -60,13 +60,13 @@ export const person = {
 
 /** VideoObject data for every video embedded in an article body. */
 export const videoObjects = (html: string) => [...html.matchAll(/data-yt="([\w-]{11})"/g)].flatMap(([, id]) => {
-  const v = (videoMeta as Record<string, { title: string; description: string; date: string; seconds: number }>)[id];
+  const v = (videoMeta as Record<string, { title: string; description: string; date: string; published: string; seconds: number }>)[id];
   return v ? [{
     '@type': 'VideoObject',
     name: v.title,
     description: v.description || v.title,
     thumbnailUrl: `${SITE}/thumbs/yt/${id}.jpg`,
-    uploadDate: v.date,
+    uploadDate: v.published,
     ...(v.seconds && { duration: `PT${v.seconds}S` }),
     embedUrl: `https://www.youtube-nocookie.com/embed/${id}`,
     url: `https://www.youtube.com/watch?v=${id}`,

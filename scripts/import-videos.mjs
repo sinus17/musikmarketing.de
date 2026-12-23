@@ -20,8 +20,17 @@ const all = readdirSync(dir).filter((f) => f.endsWith('.txt')).map((f) => {
 }).sort((a, b) => b.date.localeCompare(a.date));
 const videos = all.slice(0, 6).map(({ seconds, ...v }) => v);
 writeFileSync(new URL('src/data/videos.json', root), JSON.stringify(videos, null, 2) + '\n');
-// Facts for the VideoObject data of embedded videos.
-writeFileSync(new URL('src/data/video-meta.json', root), JSON.stringify(Object.fromEntries(all.map(({ id, ...v }) => [id, v])), null, 1) + '\n');
+// Facts for the VideoObject data of embedded videos. Google wants the publish time with a time zone; only YouTube has it.
+const metaFile = new URL('src/data/video-meta.json', root);
+const known = existsSync(metaFile) ? JSON.parse(readFileSync(metaFile, 'utf8')) : {};
+for (const v of all) {
+  v.published = known[v.id]?.published;
+  if (v.published) continue;
+  const html = await (await fetch(`https://www.youtube.com/watch?v=${v.id}`)).text();
+  v.published = html.match(/itemprop="uploadDate" content="([^"]+)"/)?.[1];
+  if (!/T.*([+-]\d\d:\d\d|Z)$/.test(v.published ?? '')) throw new Error(`No publish time for ${v.id}`);
+}
+writeFileSync(metaFile, JSON.stringify(Object.fromEntries(all.map(({ id, ...v }) => [id, v])), null, 1) + '\n');
 
 const ids = new Set(videos.map((v) => v.id));
 const scan = [new URL('src/content/blog/', root), new URL('src/content/pages/', root), new URL('src/content/hubs/', root)];
