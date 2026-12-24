@@ -26,7 +26,7 @@ export function related(post: Post, all: Post[], count = 12): Post[] {
 }
 
 /** Overview pages and the articles that link back to them. */
-export const HUBS = [{
+export const HUBS: { path: string; label: string; area?: string; articles: string[] }[] = [{
   path: '/meta-ads-fuer-musiker/',
   label: 'Meta Ads für Musiker',
   articles: [
@@ -36,8 +36,56 @@ export const HUBS = [{
     'musikmarketing-budget-roi',
     'mehr-tickets-verkaufen-mit-meta-ads-touren-konzerte-und-festivals',
   ],
+}, {
+  path: '/kuenstlerprofil/',
+  label: 'Künstlerprofil',
+  area: 'Musik und Profil',
+  articles: ['instagram-fuer-musiker'],
+}, {
+  path: '/content-fuer-musiker/',
+  label: 'Content für Musiker',
+  area: 'Videos',
+  articles: [
+    'was-ist-eine-hook-so-funktionieren-hooks-fuer-musik-content-auf-social-media',
+    'clipping-musikmarketing',
+    'content-plan-fuer-artists-die-4-formate-die-2026-auf-social-media-relevant-sind',
+    'instagram-reels-musik-promotion-strategie',
+    'tiktok-geofencing-warum-du-als-deutscher-artist-keinen-content-auf-englisch-machen-solltest',
+    'die-4-haeufigsten-fehler-beim-capcut-export-so-klappt-das-exportieren-deiner-social-media-videos',
+  ],
+}, {
+  path: '/musik-bekannt-machen/',
+  label: 'Musik bekannt machen',
+  area: 'Reichweite',
+  articles: [
+    'spotify-marketing-streams',
+    'ich-habe-300-euro-fure-spotify-ads-ausgegeben-das-ist-passiert',
+    'spotify-showcase-ads-lohnt-sich-das-wirklich-ein-ehrlicher-erfahrungsbericht-mit-echten-zahlen',
+    'weshalb-du-nicht-in-spotify-editorial-playlists-kommst-warum-das-nicht-schlimm-ist',
+  ],
+}, {
+  path: '/fanbase-aufbauen/',
+  label: 'Fanbase aufbauen',
+  area: 'Fanbindung',
+  articles: ['wie-du-10k-spotify-pre-saves-sammelst-neue-strategie-2026'],
+}, {
+  path: '/musik-verkaufen/',
+  label: 'Musik verkaufen',
+  area: 'Verkauf',
+  articles: ['mehr-tickets-verkaufen-mit-meta-ads-touren-konzerte-und-festivals'],
+}, {
+  path: '/musikmarketing-kennzahlen/',
+  label: 'Musikmarketing-Kennzahlen',
+  area: 'Messung',
+  articles: [
+    'spotify-algorithmus-2026',
+    'spotify-entfernt-popularity-index-spotify-popularity-score',
+    'spotify-for-artists-alle-kpis-die-2026-wichtig-sind',
+  ],
 }];
-export const hubOf = (p: Post) => HUBS.find((h) => h.articles.includes(p.id));
+/** The six areas shown on the homepage, in that order. */
+export const AREAS = HUBS.filter((h) => h.area);
+export const hubsOf = (p: Post) => HUBS.filter((h) => h.articles.includes(p.id));
 
 export const abs = (path: string) => SITE + path;
 

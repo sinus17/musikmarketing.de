@@ -1,0 +1,10 @@
+---
+import { AREAS } from '../lib/site';
+const { current = '' } = Astro.props;
+---
+<nav class="area-nav" aria-labelledby="area-title">
+  <p class="videos-title" id="area-title">Die sechs Bereiche des <a href="/">Musikmarketings</a></p>
+  <ul class="areas">
+    {AREAS.map((a) => <li><a href={a.path} aria-current={a.path === current ? 'page' : undefined}>{a.area}</a></li>)}
+  </ul>
+</nav>
