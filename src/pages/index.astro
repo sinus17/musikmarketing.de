@@ -43,7 +43,7 @@ const webPage = {
       <div class="grid cols-3">
         {videos.map((v) => (
           <a class="video-card" href={`https://www.youtube.com/watch?v=${v.id}`} target="_blank" rel="noopener noreferrer">
-            <div class="thumb"><img src={`/thumbs/yt/${v.id}.jpg`} alt="" width="640" height="360" loading="lazy" /><span class="play"></span></div>
+            <div class="thumb"><img src={`/thumbs/yt/${v.id}.jpg`} alt="" width="640" height="360" loading="lazy" /><span class="play"></span><span class="yt-note">Beim Abspielen werden Daten an Google übertragen.</span></div>
             <div class="card-body">
               <p class="title clamp2">{v.title}</p>
               <p class="text clamp2">{v.description}</p>

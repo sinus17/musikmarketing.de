@@ -35,7 +35,7 @@ writeFileSync(metaFile, JSON.stringify(Object.fromEntries(all.map(({ id, ...v })
 const ids = new Set(videos.map((v) => v.id));
 const scan = [new URL('src/content/blog/', root), new URL('src/content/pages/', root), new URL('src/content/hubs/', root)];
 for (const s of scan) for (const f of readdirSync(s))
-  for (const m of readFileSync(new URL(f, s), 'utf8').matchAll(/data-yt="([\w-]{11})"|\/thumbs\/yt\/([\w-]{11})\.jpg/g)) ids.add(m[1] ?? m[2]);
+  for (const m of readFileSync(new URL(f, s), 'utf8').matchAll(/(?:data-yt="|youtube\.com\/(?:watch\?v=|shorts\/))([\w-]{11})|\/thumbs\/yt\/([\w-]{11})\.jpg/g)) ids.add(m[1] ?? m[2]);
 
 mkdirSync(new URL('public/thumbs/yt/', root), { recursive: true });
 for (const id of ids) {

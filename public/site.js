@@ -60,12 +60,57 @@
     if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
     var f = document.createElement('iframe');
-    f.src = 'https://www.youtube-nocookie.com/embed/' + a.getAttribute('data-yt') + '?autoplay=1';
+    f.src = 'https://www.youtube-nocookie.com/embed/' + a.getAttribute('data-yt') + '?autoplay=1' + (a.getAttribute('data-start') ? '&start=' + a.getAttribute('data-start') : '');
     f.title = 'YouTube-Video';
     f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
     f.allowFullscreen = true;
     f.className = 'yt';
     a.replaceWith(f);
+  });
+
+  // Every other link to a YouTube video opens a player on this page. Without JavaScript it stays a normal link.
+  var dialog, frame, more;
+  function player(href, id, start) {
+    if (!dialog) {
+      dialog = document.createElement('dialog');
+      dialog.className = 'yt-dialog';
+      dialog.setAttribute('aria-label', 'Video');
+      dialog.innerHTML = '<div class="yt-bar"><a target="_blank" rel="noopener noreferrer">Auf YouTube öffnen</a><button type="button">Schließen</button></div><div class="video"></div>';
+      frame = dialog.querySelector('.video');
+      more = dialog.querySelector('a');
+      dialog.addEventListener('click', function (e) {
+        if (e.target === dialog || e.target.closest('button')) dialog.close();
+      });
+      dialog.addEventListener('close', function () { frame.textContent = ''; });
+      document.body.appendChild(dialog);
+    }
+    more.href = href;
+    more.setAttribute('data-external', '');
+    var a = document.createElement('a');
+    a.className = 'yt';
+    a.href = href;
+    a.setAttribute('data-yt', id);
+    if (start) a.setAttribute('data-start', start);
+    a.setAttribute('aria-label', 'Video abspielen. Beim Abspielen werden Daten an Google übertragen.');
+    a.innerHTML = '<img alt="" width="640" height="360"><span class="yt-note">Beim Abspielen werden Daten an Google übertragen.</span>';
+    var img = a.firstChild;
+    img.onerror = function () { img.remove(); };
+    img.src = '/thumbs/yt/' + id + '.jpg';
+    frame.replaceChildren(a);
+    dialog.showModal();
+    a.focus();
+    return a;
+  }
+
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href*="youtube.com/watch"], a[href*="youtube.com/shorts/"]');
+    if (!a || a.hasAttribute('data-yt') || a.hasAttribute('data-external') || e.metaKey || e.ctrlKey || e.shiftKey || !window.HTMLDialogElement) return;
+    var u = new URL(a.href), q = u.searchParams, id = q.get('v') || u.pathname.split('/')[2] || '';
+    if (!/^[\w-]{11}$/.test(id)) return;
+    e.preventDefault();
+    var play = player(a.href, id, parseInt(q.get('t'), 10) || 0);
+    // The cards already show the Google notice, so one click is enough there.
+    if (a.classList.contains('video-card')) play.click();
   });
 
   document.addEventListener('click', function (e) {
