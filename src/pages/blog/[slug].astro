@@ -45,7 +45,7 @@ const posting = {
       <h1>{d.title}</h1>
       {d.note && <p class="note" set:html={d.note} />}
       {d.author === AUTHOR
-        ? <div class="meta"><span>Aktualisiert am {formatDate(lastChange(post))}</span><span>•</span><a href={AUTHOR_PATH} rel="author">{d.author}</a><span>•</span><a href="/methodik/">So entstehen unsere Artikel</a></div>
+        ? <div class="meta"><span>Aktualisiert am {formatDate(lastChange(post))}</span><span>•</span><a href={AUTHOR_PATH} rel="author">{d.author}</a><span>•</span><a href="/methodik/">Transparenzhinweis</a></div>
         : <div class="meta"><span>{formatDate(d.published)}</span><span>•</span><span>{d.author}</span></div>}
       {d.tags.length > 0 && <ul class="tags">{d.tags.map((t) => <li>{t}</li>)}</ul>}
       {hub && <p class="hub-link">Teil der Übersicht <a href={hub.path}>{hub.label}</a></p>}
