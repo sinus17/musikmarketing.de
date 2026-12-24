@@ -3,8 +3,9 @@ import { SHARE_IMAGE } from '../config.mjs';
 // Overview pages: src/content/hubs/<slug>.html at /<slug>/
 import type { GetStaticPaths } from 'astro';
 import { getCollection } from 'astro:content';
+import Areas from '../components/Areas.astro';
 import Base from '../layouts/Base.astro';
-import { HUBS, formatDate, lastChange, breadcrumbs, organization, abs, AUTHOR_PATH, person, videoObjects, type Hub } from '../lib/site';
+import { HUBS, AREAS, getPosts, postUrl, formatDate, lastChange, breadcrumbs, organization, abs, AUTHOR_PATH, person, videoObjects, type Hub } from '../lib/site';
 
 export const getStaticPaths = (async () =>
   (await getCollection('hubs')).map((page) => ({ params: { hub: page.id }, props: { page } }))) satisfies GetStaticPaths;
@@ -13,7 +14,10 @@ interface Props { page: Hub }
 const { page } = Astro.props;
 const d = page.data;
 const path = `/${page.id}/`;
-const label = HUBS.find((h) => h.path === path)?.label ?? d.title;
+const hub = HUBS.find((h) => h.path === path);
+const label = hub?.label ?? d.title;
+// Area pages list their articles below the text; the Meta ads page links them inside it.
+const articles = hub?.area ? (await getPosts()).filter((p) => hub.articles.includes(p.id)) : [];
 const image = d.cover ?? SHARE_IMAGE;
 const article = {
   '@type': 'Article',
@@ -47,6 +51,13 @@ const article = {
         <p>Buche jetzt deine kostenlose Strategy-Session und erhalte einen individuellen Plan für deine Musikkarriere.</p>
         <a class="button" href="https://swipeup-marketing.com/strategy-session" target="_blank" rel="noopener noreferrer">Jetzt kostenlose Beratung buchen</a>
       </div>
+      {articles.length > 0 && (
+        <nav class="area-articles" aria-labelledby="articles-title">
+          <h2 id="articles-title">Passende Artikel</h2>
+          <ul>{articles.map((p) => <li><a href={postUrl(p)}>{p.data.title}</a></li>)}</ul>
+        </nav>
+      )}
+      {AREAS.some((a) => a.path === path) && <Areas current={path} />}
     </article>
   </div>
 </Base>

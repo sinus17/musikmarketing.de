@@ -164,10 +164,18 @@ check(`${REWRITTEN.size} rewritten articles and ${HUB_PATHS.length} overview pag
 
 // Overview pages and their articles link to each other.
 check('overview pages and their articles link both ways', HUB_PATHS.flatMap((hub) => {
-  const back = [...pages].filter(([, d]) => d.querySelector('.hub-link a')?.getAttribute('href') === hub).map(([p]) => p);
-  const out = pages.get(hub)?.querySelectorAll('.article-body a[href]').map((a) => a.getAttribute('href')) ?? [];
+  const back = [...pages].filter(([, d]) => d.querySelectorAll('.hub-link a').some((a) => a.getAttribute('href') === hub)).map(([p]) => p);
+  const out = pages.get(hub)?.querySelectorAll('.article-body a[href], .area-articles a[href]').map((a) => a.getAttribute('href')) ?? [];
   return back.length ? back.filter((p) => !out.includes(p)).map((p) => `${hub}: no link to ${p}`) : [`${hub}: no article links back`];
 }));
+
+// The homepage links the six area pages, and each of them links all six.
+const areaLinks = (path) => pages.get(path)?.querySelectorAll('.areas a').map((a) => a.getAttribute('href')) ?? [];
+const areas = areaLinks('/');
+check('homepage and area pages link the same six areas', [
+  ...(areas.length === 6 ? [] : [`homepage links ${areas.length} areas`]),
+  ...areas.filter((p) => areaLinks(p).join() !== areas.join()).map((p) => `${p}: area links differ from the homepage`),
+]);
 
 // 7. Internal links, anchors, local assets
 const broken = [];
