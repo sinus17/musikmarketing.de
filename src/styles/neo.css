@@ -149,6 +149,6 @@ a.yt::after { width: 72px; height: 72px; padding-left: 5px; border: var(--line);
 .yt-player.mini :is(iframe, a.yt) { border-radius: calc(var(--radius) - 2px); overflow: hidden; }
 .yt-player.mini .yt-note { padding: 4px 8px; font-size: 12px; }
 .yt-player.mini a.yt::after { width: 48px; height: 48px; font-size: 18px; }
-.mini .yt-close { position: absolute; top: -22px; right: -8px; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: var(--line); border-radius: 50%; background: var(--pink); color: var(--ink); font: 700 24px/1 inherit; font-size: 24px; cursor: pointer; }
+.mini .yt-close { position: absolute; top: -22px; right: -8px; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: var(--line); border-radius: 50%; background: var(--pink); color: var(--ink); font-family: Arial, sans-serif; font-size: 34px; font-weight: 700; line-height: 1; cursor: pointer; }
 .video-card.playing, .video-card.playing:hover { transform: none; }
 @media print { .yt-player { display: none; } }
