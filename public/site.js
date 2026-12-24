@@ -38,15 +38,25 @@
     if (choice === 'granted') loadAnalytics();
     else if (choice !== 'denied') banner.hidden = false;
 
+    var settings = document.getElementById('consent-settings');
+    var analytics = document.getElementById('consent-analytics');
     document.querySelectorAll('[data-consent-open]').forEach(function (b) {
       b.hidden = false;
-      b.addEventListener('click', function () { banner.hidden = false; });
+      b.addEventListener('click', function () {
+        analytics.checked = read() === 'granted';
+        settings.showModal();
+      });
     });
-    banner.querySelectorAll('[data-consent]').forEach(function (b) {
+    settings.addEventListener('click', function (e) {
+      if (e.target === settings || e.target.closest('[data-settings-close]')) settings.close();
+    });
+    document.querySelectorAll('[data-consent]').forEach(function (b) {
       b.addEventListener('click', function () {
         var v = b.getAttribute('data-consent');
+        if (v === 'save') v = analytics.checked ? 'granted' : 'denied';
         save(v);
         banner.hidden = true;
+        settings.close();
         if (v === 'granted') return loadAnalytics();
         window['ga-disable-' + id] = true;
         removeCookies();
@@ -61,8 +71,12 @@
   var cur = null;
   var agreed = false; // the visitor has started a video below the Google notice on this page
 
+  // Keep the corner player above the cookie box where the two would overlap (small screens).
   function place() {
-    if (cur) cur.box.style.setProperty('--below', (banner && !banner.hidden ? banner.offsetHeight : 0) + 'px');
+    if (!cur) return;
+    var r = banner && !banner.hidden && banner.getBoundingClientRect();
+    var hit = r && r.right > innerWidth - Math.min(360, innerWidth * 0.62) - 24;
+    cur.box.style.setProperty('--below', (hit ? innerHeight - r.top : 0) + 'px');
   }
   function mini(on) { cur.box.classList.toggle('mini', on); place(); }
 
