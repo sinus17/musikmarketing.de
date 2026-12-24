@@ -158,6 +158,13 @@ a.yt::after { width: 72px; height: 72px; padding-left: 5px; border: var(--line);
 .consent-buttons button { min-height: 46px; padding: 8px 12px; border: var(--line); border-radius: 8px; background: var(--yellow); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
 .consent-buttons .second { grid-column: 1 / -1; background: #fff; }
 .consent-buttons button:hover { background: var(--ink); color: #fff; }
+@media (max-width: 599px) {
+  .consent { left: 12px; bottom: 12px; width: calc(100vw - 28px); padding: 14px; font-size: .9rem; }
+  .consent .consent-title { margin-bottom: 4px; font-size: 1.05rem; }
+  .consent p { line-height: 1.4; }
+  .consent-buttons { gap: 8px; margin-top: 12px; }
+  .consent-buttons button { min-height: 44px; padding: 6px 4px; font-size: .9rem; }
+}
 .consent-settings { width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); margin: auto; padding: 24px; overflow: auto; }
 .consent-settings::backdrop { background: rgba(0,0,0,.6); }
 .settings-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }

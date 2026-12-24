@@ -5,5 +5,6 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'always',
   outDir: 'dist',
+  devToolbar: { enabled: false },
   build: { format: 'directory', inlineStylesheets: 'never' },
 });
