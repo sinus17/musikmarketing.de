@@ -1,4 +1,5 @@
 ---
+import TextCover from '../components/TextCover.astro';
 import Base from '../layouts/Base.astro';
 import Pager from '../components/Pager.astro';
 import raw from '../content/pages/start.html?raw';
@@ -29,7 +30,7 @@ const webPage = {
   <div class="page article-page home">
     <div class="hero container">
       <h1>Musikmarketing:<br /> Wie du mit deiner Musik Hörer und Fans gewinnst</h1>
-      <div class="meta"><span>Aktualisiert am {formatDate(revised)}</span><span>•</span><a href={AUTHOR_PATH} rel="author">{AUTHOR}</a><span>•</span><a href="/methodik/">So entstehen unsere Artikel</a></div>
+      <div class="meta"><span>Aktualisiert am {formatDate(revised)}</span><span>•</span><a href={AUTHOR_PATH} rel="author">{AUTHOR}</a><span>•</span><a href="/methodik/">Transparenzhinweis</a></div>
       <div class="hero-words" aria-hidden="true"><div><span>entdecken</span><span>wieder anhören</span><span>Fans werden</span></div></div>
     </div>
     <article class="container narrow">
@@ -43,7 +44,7 @@ const webPage = {
       <div class="grid cols-3">
         {videos.map((v) => (
           <a class="video-card" href={`https://www.youtube.com/watch?v=${v.id}`} target="_blank" rel="noopener noreferrer">
-            <div class="thumb"><img src={`/thumbs/yt/${v.id}.jpg`} alt="" width="640" height="360" loading="lazy" /><span class="play"></span></div>
+            <div class="thumb"><img src={`/thumbs/yt/${v.id}.jpg`} alt="" width="640" height="360" loading="lazy" /><span class="play"></span><span class="yt-note">Beim Abspielen werden Daten an Google übertragen.</span></div>
             <div class="card-body">
               <p class="title clamp2">{v.title}</p>
               <p class="text clamp2">{v.description}</p>
@@ -62,7 +63,7 @@ const webPage = {
         <div class="grid cols-4">
           {posts.map((p, i) => (
             <a class="post-card" href={postUrl(p)} data-page={Math.floor(i / perPage) + 1}>
-              {p.data.cover && <div class="cover" style={`background-image:url(${p.data.cover})`}></div>}
+              {p.data.cover ? <div class="cover" style={`background-image:url(${p.data.cover})`}></div> : <TextCover post={p} color={i + Math.floor(i / 4)} />}
               <div class="card-body">
                 <p class="title">{p.data.title}</p>
                 <p class="text">{p.data.description}</p>

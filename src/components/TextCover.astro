@@ -1,0 +1,9 @@
+---
+import { textCover } from '../lib/covers';
+const { post, color = 0 } = Astro.props;
+const { lines, label, chars } = textCover(post);
+---
+<div class={`cover text-cover c${color % 4}`} aria-hidden="true">
+  <span class="big" style={`--n:${Math.max(chars, 5)}`}>{lines.map((l) => <span>{l}</span>)}</span>
+  <span class="label">{label}</span>
+</div>

@@ -1,10 +1,35 @@
 ---
 import { GA_ID } from '../config.mjs';
+const PRIVACY = 'https://swipeup-marketing.com/datenschutz#musikmarketing-de';
 ---
-<div id="consent" class="consent" role="region" aria-label="Cookie-Einstellungen" data-ga={GA_ID} hidden>
-  <p>Wir möchten mit Google Analytics messen, wie diese Website genutzt wird. Google Analytics wird nur geladen, wenn du zustimmst. <a href="https://swipeup-marketing.com/datenschutz#musikmarketing-de">Mehr erfahren</a></p>
-  <div>
-    <button type="button" data-consent="denied">Ablehnen</button>
-    <button type="button" data-consent="granted">Akzeptieren</button>
+<div id="consent" class="consent" role="dialog" aria-labelledby="consent-title" aria-describedby="consent-text" data-ga={GA_ID} hidden>
+  <p class="consent-title" id="consent-title">Wir verwenden Cookies</p>
+  <p id="consent-text">Einige sind notwendig. Mit deiner Zustimmung misst Google Analytics außerdem, wie diese Website genutzt wird. <a href={PRIVACY}>Mehr erfahren</a></p>
+  <div class="consent-buttons">
+    <button type="button" data-consent="granted">Alle akzeptieren</button>
+    <button type="button" data-consent="denied">Nur notwendige</button>
+    <button type="button" class="second" data-consent-open>Einstellungen</button>
   </div>
 </div>
+<dialog id="consent-settings" class="consent-settings" aria-labelledby="settings-title">
+  <div class="settings-head">
+    <p class="consent-title" id="settings-title">Cookie-Einstellungen</p>
+    <button type="button" class="settings-close" data-settings-close aria-label="Schließen">×</button>
+  </div>
+  <div class="settings-body">
+    <p>Du entscheidest, was wir speichern dürfen. Deine Auswahl kannst du jederzeit unten auf der Seite unter „Cookie-Einstellungen“ ändern. <a href={PRIVACY}>Datenschutzerklärung</a></p>
+    <label class="settings-row">
+      <span><strong>Notwendig</strong>Merkt sich deine Auswahl in diesem Fenster. Lässt sich nicht abschalten.</span>
+      <input type="checkbox" role="switch" checked disabled />
+    </label>
+    <label class="settings-row">
+      <span><strong>Analyse</strong>Google Analytics zeigt uns, welche Seiten gelesen werden. Dabei setzt Google Cookies und erhält Nutzungsdaten.</span>
+      <input type="checkbox" role="switch" id="consent-analytics" />
+    </label>
+  </div>
+  <div class="consent-buttons">
+    <button type="button" data-consent="granted">Alle akzeptieren</button>
+    <button type="button" data-consent="denied">Nur notwendige</button>
+    <button type="button" class="second" data-consent="save">Einstellungen speichern</button>
+  </div>
+</dialog>
