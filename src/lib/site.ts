@@ -40,7 +40,7 @@ export const HUBS: { path: string; label: string; area?: string; articles: strin
   path: '/kuenstlerprofil/',
   label: 'Künstlerprofil',
   area: 'Musik und Profil',
-  articles: ['instagram-fuer-musiker'],
+  articles: ['instagram-reels-musik-promotion-strategie', 'tiktok-fuer-musiker-guide-2026'],
 }, {
   path: '/content-fuer-musiker/',
   label: 'Content für Musiker',
@@ -48,8 +48,9 @@ export const HUBS: { path: string; label: string; area?: string; articles: strin
   articles: [
     'was-ist-eine-hook-so-funktionieren-hooks-fuer-musik-content-auf-social-media',
     'clipping-musikmarketing',
-    'content-plan-fuer-artists-die-4-formate-die-2026-auf-social-media-relevant-sind',
     'instagram-reels-musik-promotion-strategie',
+    'tiktok-fuer-musiker-guide-2026',
+    'youtube-shorts-musik',
     'tiktok-geofencing-warum-du-als-deutscher-artist-keinen-content-auf-englisch-machen-solltest',
     'die-4-haeufigsten-fehler-beim-capcut-export-so-klappt-das-exportieren-deiner-social-media-videos',
   ],
@@ -58,6 +59,7 @@ export const HUBS: { path: string; label: string; area?: string; articles: strin
   label: 'Musik bekannt machen',
   area: 'Reichweite',
   articles: [
+    'musikmarketing-strategie-5-schritt-plan',
     'spotify-marketing-streams',
     'spotify-showcase-ads-lohnt-sich-das-wirklich-ein-ehrlicher-erfahrungsbericht-mit-echten-zahlen',
     'weshalb-du-nicht-in-spotify-editorial-playlists-kommst-warum-das-nicht-schlimm-ist',
@@ -79,7 +81,6 @@ export const HUBS: { path: string; label: string; area?: string; articles: strin
   articles: [
     'spotify-algorithmus-2026',
     'spotify-entfernt-popularity-index-spotify-popularity-score',
-    'spotify-for-artists-alle-kpis-die-2026-wichtig-sind',
   ],
 }];
 /** The six areas shown on the homepage, in that order. */

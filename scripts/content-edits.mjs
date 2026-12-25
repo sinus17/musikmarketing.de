@@ -1,67 +1,11 @@
-// Declared text corrections on top of the export: song.so is our own product, so articles that
-// mention it carry a disclosure, and unproven claims about it are replaced.
+// Declared text corrections on top of the export: unproven claims are removed or replaced.
 // Used by import-posts.mjs and by the tests. Each `from` must match exactly once.
 // Rewritten or merged articles (rewritten.mjs) no longer come from the export and need no entry here.
-export const DISCLOSURE =
-  '<strong>Offenlegung:</strong> song.so gehört Philipp Lützenburger, dem Betreiber dieser Seite. Wir verdienen daran. ' +
-  'Andere Anbieter und Preise stehen im <a href="/blog/beste-linkfire-hypeddit-feature-fm-alternativen-2026/">Smartlink-Vergleich</a>.';
-
 // Removes everything from `start` up to (not including) `end`, or replaces it with `to`.
 const cut = (start, end, to = '') => ({ start, end, to });
 const sub = (from, to) => ({ from, to });
-const S = '<a href="https://song.so" target="_blank">song.so</a>';
 
 export const EDITS = {
-  'instagram-fuer-musiker': [
-    sub('ein Link zu deiner Musik (über song.so)', 'ein Smartlink zu deiner Musik (zum Beispiel über song.so)'),
-    sub('richte deine song.so Smartlinks ein.', 'richte deine Smartlinks ein.'),
-  ],
-  'live-auftritte-monetarisieren-pro-royalties': [
-    sub(`QR-Code der zu einem ${S} Smartlink führt mit Email-Capture.`, `QR-Code, der zu einem Smartlink mit E-Mail-Feld führt, zum Beispiel von PUSH.fm oder ${S}.`),
-  ],
-  'musik-promotion-2026-kostenlose-methoden': [
-    sub(`Nutze ${S} um zu tracken, über welche Quellen deine Streams kommen. So siehst du, welche Metadata-Kombination am besten funktioniert.`,
-      'In Spotify for Artists siehst du, über welche Quellen deine Streams kommen, zum Beispiel Playlists, Suche oder dein Profil.'),
-    sub(`Tool: ${S} erstellt Smartlinks mit allen deinen Plattformen + Tracking`, 'Tool: Kostenlose Smartlinks mit allen deinen Plattformen gibt es bei SubmitHub Links oder PUSH.fm'),
-    sub('(song.so bietet Email-Capture an)', '(PUSH.fm sammelt E-Mail-Adressen auch im Gratistarif)'),
-    sub('(song.so oder Linktree)', '(zum Beispiel mit PUSH.fm)'),
-    sub(`<strong>${S}</strong> – Smartlinks mit Tracking, Email-Capture, QR-Codes (kostenlose Tier verfügbar)`,
-      '<strong>PUSH.fm Basic oder SubmitHub Links</strong> – kostenlose Smartlinks, mehr im <a href="/blog/beste-linkfire-hypeddit-feature-fm-alternativen-2026/">Smartlink-Vergleich</a>'),
-  ],
-  'musikmarketing-anfaenger-guide': [
-    sub('<h2>Das wichtigste Tool: song.so</h2>', '<h2>Tracking für deine Ads</h2>'),
-    sub('<p>song.so zeigt dir genau, welche Streams von welcher Quelle kommen. Das ist unbezahlbar für Anfänger.</p>',
-      '<p>Ein Smartlink mit Meta-Pixel zeigt dir, welche Anzeige Klicks zu Spotify bringt. Kostenlos geht das zum Beispiel mit SubmitHub Links. song.so, unser eigenes Produkt, lohnt sich erst, wenn du als Unternehmer laufend Anzeigen schaltest.</p>'),
-  ],
-  'musikmarketing-fehler-vermeiden': [
-    sub('Nutze ein Tracking-Tool wie song.so. Damit siehst du genau:', 'Nutze einen Smartlink mit Pixel und Conversions API, zum Beispiel SubmitHub Links (kostenlos) oder song.so (unser eigenes Produkt). Damit siehst du:'),
-    sub('Wie viele Streams kamen von meinen TikTok Ads?', 'Wie viele Klicks zu Spotify kamen von meinen Ads?'),
-    sub('Wie viel habe ich pro Stream ausgegeben?', 'Wie viel habe ich pro Klick ausgegeben?'),
-    sub('<p>Mit song.so optimierst du deine Ads – und verdoppelst damit deine ROI.</p>', '<p>Ob daraus Streams werden, prüfst du in Spotify for Artists.</p>'),
-  ],
-  'tiktok-musikmarketing-guide': [
-    sub('Mit song.so kannst du tracken, ob deine TikTok Ads dir echte Streams bringen. Das ist wichtig – sonst gibst du Geld aus, ohne zu wissen, ob es funktioniert.',
-      'Mit einem Smartlink siehst du, ob deine TikTok Ads Klicks zu Spotify bringen, zum Beispiel mit SubmitHub Links (kostenlos) oder song.so (unser eigenes Produkt). Ob daraus Streams werden, prüfst du in Spotify for Artists.'),
-  ],
-  'tools-musikmarketing': [
-    cut('<h2>Das wichtigste Tool: song.so</h2>', '<h2>Das Minimum für Anfänger</h2>',
-      `<h2>Smartlink mit Tracking</h2>
-
-<p>Schaltest du Anzeigen, brauchst du einen Smartlink mit Meta-Pixel und Conversions API. Damit siehst du, welche Anzeige Klicks zu Spotify bringt, und kannst dein Budget danach verteilen. Welche Streams daraus werden, prüfst du in Spotify for Artists.</p>
-
-<p>SubmitHub Links bietet das kostenlos. song.so ist unser eigenes Produkt, kostet 50 € im Monat oder 480 € im Jahr zzgl. USt. und richtet sich an Unternehmer, die laufend Kampagnen schalten. Alle Anbieter stehen im <a href="/blog/beste-linkfire-hypeddit-feature-fm-alternativen-2026">Smartlink-Vergleich</a>.</p>
-
-`),
-    sub('<li>song.so (29€/Monat)</li>', '<li>Ein kostenloser Smartlink</li>'),
-    sub('<strong>Total: 100€/Monat. Dafür bekommst du Daten und Distribution.</strong>', '<strong>Davon kostet nur DistroKid Geld. Dafür bekommst du Daten und Distribution.</strong>'),
-    sub('<li>song.so Pro (99€/Monat)</li>', '<li>Bei laufenden Anzeigen: ein bezahlter Smartlink (Preise im Vergleich)</li>'),
-    sub('Total: 157€/Monat. Das ist', 'Total: 58€/Monat ohne Smartlink. Das ist'),
-  ],
-  // Pre-saves: earlier texts said they count as streams and work for every single.
-  '0-auf-10k-follower-ohne-fake-plays': [
-    sub('"Pre-Save" auf Spotify generiert künstliche Streams am Release-Tag und boostet die Algorithmus-Rankings für die erste Woche massiv. Ziel: 500-1.000 Pre-Saves für eine neue Song.',
-      'Ein Pre-Save ist kein Stream. Für Alben und EPs lohnt sich Spotifys Countdown Page, für Singles zählen Follower und ein Pitch mindestens 7 Tage vorher. Mehr dazu: <a href="/blog/wie-du-10k-spotify-pre-saves-sammelst-neue-strategie-2026">Spotify Pre-Save</a>.'),
-  ],
   // Figures without a source (reach, conversion, income, targets) are gone; rules follow YouTube's help pages (25.12.2026).
   'youtube-shorts-musik': [
     cut('<p>YouTube Shorts ist das vergessene Kind', '<h2>Die YouTube Shorts Strategie</h2>',
@@ -115,20 +59,9 @@ export const EDITS = {
   ],
 };
 
-// Articles that still mention song.so after the edits get the disclosure above the text.
-const DISCLOSED = new Set([
-  'instagram-fuer-musiker',
-  'live-auftritte-monetarisieren-pro-royalties',
-  'musikmarketing-anfaenger-guide',
-  'musikmarketing-fehler-vermeiden',
-  'musikpromotion-auf-social-media-wie-du-deinen-song-kostenlos-auf-tiktok-instagram-promoten-kannst',
-  'tiktok-musikmarketing-guide',
-  'tools-musikmarketing',
-]);
-export const noteFor = (slug) => (DISCLOSED.has(slug) ? DISCLOSURE : undefined);
-
 // Replaced meta descriptions.
 export const EXCERPTS = {
+  'die-4-haeufigsten-fehler-beim-capcut-export-so-klappt-das-exportieren-deiner-social-media-videos': 'Ton nach dem CapCut-Export versetzt, schwarzes Bild, rötliche Emojis oder verdeckter Text? So behebst du die vier häufigsten Exportfehler.',
   'youtube-shorts-musik': 'Links in der Beschreibung von Shorts sind nicht anklickbar. So führst du Zuschauer trotzdem zu deiner Musik, und so viele Aufrufe brauchst du für Werbegeld.',
 };
 
