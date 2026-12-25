@@ -1,6 +1,6 @@
 // Checks the built site in dist/. Run after `npm run build`.
 import { toYear } from './year.mjs';
-import { REWRITTEN, MERGED, mergedPath } from './rewritten.mjs';
+import { REWRITTEN, MERGED, REMOVED, mergedPath } from './rewritten.mjs';
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, relative } from 'node:path';
@@ -31,9 +31,11 @@ const baseline = readFileSync(join(root, 'test/sitemap-urls-2026-12-22.txt'), 'u
 const slashed = (u) => new URL(u).pathname.replace(/\/?$/, '/');
 const rules = readFileSync(join(dist, '_redirects'), 'utf8').split('\n').map((l) => l.trim().split(/\s+/));
 const redirected = (path, to) => [path, path.replace(/\/$/, '')].every((p) => rules.some(([from, target, code]) => from === p && target === to && code === '301'));
-check(`all ${baseline.length} baseline URLs exist or redirect to their new article`, baseline.length === 79 ? baseline.filter((u) => {
+check(`all ${baseline.length} baseline URLs exist, redirect to their new page or are removed on purpose`, baseline.length === 79 ? baseline.filter((u) => {
   const path = slashed(u);
-  const target = mergedPath(path.replace(/^\/blog\/|\/$/g, ''));
+  const slug = path.replace(/^\/blog\/|\/$/g, '');
+  if (REMOVED.has(slug)) return pages.has(path) || rules.some(([from]) => from === path);
+  const target = mergedPath(slug);
   return target ? pages.has(path) || !pages.has(target) || !redirected(path, target) : !pages.has(path);
 }) : ['baseline list must have 79 URLs']);
 
@@ -53,7 +55,7 @@ const find = (n, cls, trail = []) => {
   return null;
 };
 const norm = (s) => s.replace(/<[^>]+>/g, '').replaceAll('&amp;', '&').replace(/\s+/g, ' ').trim().toLowerCase();
-const ported = posts.filter((p) => !REWRITTEN.has(p.slug) && !MERGED[p.slug]);
+const ported = posts.filter((p) => !REWRITTEN.has(p.slug) && !MERGED[p.slug] && !REMOVED.has(p.slug));
 check(`text parity of ${ported.length} articles`, ported.flatMap((p) => {
   const doc = pages.get(`/blog/${p.slug}/`);
   if (!doc) return [`${p.slug}: page missing`];
