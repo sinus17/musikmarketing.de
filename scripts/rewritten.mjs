@@ -28,6 +28,7 @@ export const REWRITTEN = new Set([
 
 // Duplicates merged into another page: old slug -> article slug, or a path such as '/' or '/musik-verkaufen/'. Each needs a 301 in public/_redirects.
 export const MERGED = {
+  'marketing-handbuch-fuer-artists': 'musikmarketing-strategie-5-schritt-plan',
   'musikmarketing-2026-komplette-strategie': '/',
   'musikmarketing-2026-kompletter-leitfaden': '/',
   'musikmarketing-deutschland-2026-leitfaden': '/',

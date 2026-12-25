@@ -14,7 +14,7 @@ const out = new URL('src/content/blog/', root);
 mkdirSync(out, { recursive: true });
 
 const REPLACE = {};
-const PAGES = new Set(['podcast', 'musikmarketing-agentur', 'marketing-handbuch-fuer-artists']);
+const PAGES = new Set(['podcast', 'musikmarketing-agentur']);
 const log = [];
 const csv = (v) => `"${String(v).replaceAll('"', '""')}"`;
 

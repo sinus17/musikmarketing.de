@@ -5,7 +5,7 @@ import type { GetStaticPaths } from 'astro';
 import { getCollection } from 'astro:content';
 import Areas from '../components/Areas.astro';
 import Base from '../layouts/Base.astro';
-import { HUBS, AREAS, getPosts, postUrl, formatDate, lastChange, breadcrumbs, organization, abs, AUTHOR_PATH, person, videoObjects, type Hub } from '../lib/site';
+import { HUBS, AREAS, getPosts, postUrl, formatDate, lastChange, breadcrumbs, publisher, abs, AUTHOR_PATH, person, videoObjects, type Hub } from '../lib/site';
 
 export const getStaticPaths = (async () =>
   (await getCollection('hubs')).map((page) => ({ params: { hub: page.id }, props: { page } }))) satisfies GetStaticPaths;
@@ -25,7 +25,7 @@ const article = {
   description: d.description,
   image: abs(image),
   author: person,
-  publisher: { '@type': 'Organization', name: organization.name, logo: organization.logo },
+  publisher,
   datePublished: d.published.toISOString(),
   dateModified: lastChange(page).toISOString(),
   mainEntityOfPage: { '@type': 'WebPage', '@id': abs(path) },

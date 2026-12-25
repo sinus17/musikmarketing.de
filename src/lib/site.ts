@@ -95,7 +95,23 @@ export const organization = {
   name: SITE_NAME,
   url: `${SITE}/`,
   logo: { '@type': 'ImageObject', url: `${SITE}/favicon/musikmarketing-logo.png` },
-  description: 'Professionelle Musikmarketing-Lösungen für Künstler und Labels',
+  description: 'Ratgeber zum Musikmarketing für Artists und Labels, mit Zahlen aus eigenen Kampagnen. Betrieben von der Agentur SwipeUp Marketing.',
+  parentOrganization: { '@id': 'https://swipeup-marketing.com/#organization' },
+  publishingPrinciples: `${SITE}/methodik/`,
+};
+
+/** Reference to the publisher on every other page. */
+export const publisher = { '@type': 'Organization', '@id': organization['@id'], name: organization.name, url: organization.url, logo: organization.logo };
+
+/** The agency behind the site, same facts as on /ueber-philipp-luetzenburger/. */
+export const agency = {
+  '@type': 'Organization',
+  '@id': 'https://swipeup-marketing.com/#organization',
+  name: 'SwipeUp Marketing',
+  url: 'https://swipeup-marketing.com/',
+  description: 'Agentur für Musikmarketing aus Rosenheim für Artists, Labels und Touren',
+  address: { '@type': 'PostalAddress', addressLocality: 'Rosenheim', addressCountry: 'DE' },
+  founder: { '@id': `${SITE}/ueber-philipp-luetzenburger/#person` },
 };
 
 export const AUTHOR = 'Philipp Lützenburger';
