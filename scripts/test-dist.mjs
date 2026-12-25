@@ -148,7 +148,10 @@ check('every date in structured data has a time and a time zone', [...pages].fla
     .filter(([, , v]) => !/^\d{4}-\d\d-\d\dT[\d:.]+(Z|[+-]\d\d:\d\d)$/.test(v)).map(([, k, v]) => `${p}: ${k} ${v}`)));
 
 // No video of ours covers this topic.
-const NO_VIDEO = new Set(['/blog/rokk-vs-spotify-streaming-strategien-2026/']);
+const NO_VIDEO = new Set([
+  '/blog/rokk-vs-spotify-streaming-strategien-2026/',
+  '/blog/die-4-haeufigsten-fehler-beim-capcut-export-so-klappt-das-exportieren-deiner-social-media-videos/',
+]);
 
 // Rewritten articles: named author, visible revision date, video data, no leftovers from the old generator
 const HUB_PATHS = readdirSync(join(root, 'src/content/hubs')).map((f) => `/${f.replace(/\.html$/, '')}/`);
