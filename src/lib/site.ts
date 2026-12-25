@@ -59,7 +59,6 @@ export const HUBS: { path: string; label: string; area?: string; articles: strin
   area: 'Reichweite',
   articles: [
     'spotify-marketing-streams',
-    'ich-habe-300-euro-fure-spotify-ads-ausgegeben-das-ist-passiert',
     'spotify-showcase-ads-lohnt-sich-das-wirklich-ein-ehrlicher-erfahrungsbericht-mit-echten-zahlen',
     'weshalb-du-nicht-in-spotify-editorial-playlists-kommst-warum-das-nicht-schlimm-ist',
   ],

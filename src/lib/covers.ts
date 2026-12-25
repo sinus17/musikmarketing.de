@@ -21,14 +21,10 @@ const TEXT: Record<string, [string, string]> = {
   'ki-avatar-klone-musiker-lipsync-videos': ['KI-|Avatare', 'Lipsync-Videos'],
   'linkfire-alternative-song-so': ['Linkfire', 'Alternative gesucht?'],
   'live-auftritte-monetarisieren-pro-royalties': ['Live|Geld', 'Setlist registrieren'],
-  'lokale-musik-promotion-regional-global': ['Lokal|starten', 'Regional zu global'],
-  'lokales-musikmarketing-global': ['Heimat|zuerst', 'Lokales Musikmarketing'],
   'musik-influencer-partnerschaften': ['Creator|finden', 'Influencer-Partnerschaften'],
   'musik-influencer-partnerships': ['Micro-|Influencer', 'Mit Pitch-Vorlagen'],
   'musik-marketing-tools-2026': ['Tool-|Stack', 'Für Independent Artists'],
-  'musik-nfts-web3-marketing': ['Musik-|NFTs', 'Chancen und Risiken'],
   'musik-promotion-2026-kostenlose-methoden': ['0 €|Promo', '7 Methoden'],
-  'musiker-monetarisierung-9-wege': ['Geld|verdienen', '9 Wege für Musiker'],
   'musikmarketing-anfaenger-guide': ['Einfach|starten', 'Für Anfänger'],
   'musikmarketing-anfaenger': ['30|Tage', 'Start für Anfänger'],
   'musikmarketing-budget-roi': ['Was|kostet’s?', 'Budget und Aufteilung'],
@@ -54,7 +50,6 @@ const TEXT: Record<string, [string, string]> = {
   'was-ist-eine-hook-so-funktionieren-hooks-fuer-musik-content-auf-social-media': ['Was ist|eine Hook?', 'In Song und Video'],
   'weshalb-du-nicht-in-spotify-editorial-playlists-kommst-warum-das-nicht-schlimm-ist': ['Keine|Playlist?', 'Nicht schlimm'],
   'wie-man-als-musikerin-2026-erfolgreich-wird': ['Dein|Erfolg', 'Als Musiker:in'],
-  'youtube-shorts-musik-promotion': ['YouTube|Shorts', 'Strategie für Musik'],
   'youtube-shorts-musik': ['Shorts', 'Der unterschätzte Kanal'],
 };
 

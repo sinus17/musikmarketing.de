@@ -13,12 +13,13 @@ export const REWRITTEN = new Set([
   'musikmarketing-budget-roi',
   'spotify-algorithmus-2026',
   'spotify-marketing-streams',
+  'spotify-showcase-ads-lohnt-sich-das-wirklich-ein-ehrlicher-erfahrungsbericht-mit-echten-zahlen',
   'toneden-alternative-song-so',
   'was-ist-eine-hook-so-funktionieren-hooks-fuer-musik-content-auf-social-media',
   'wie-du-10k-spotify-pre-saves-sammelst-neue-strategie-2026',
 ]);
 
-// Duplicates merged into a rewritten article: old slug -> new slug ('/' is the homepage). Each needs a 301 in public/_redirects.
+// Duplicates merged into another page: old slug -> article slug, or a path such as '/' or '/musik-verkaufen/'. Each needs a 301 in public/_redirects.
 export const MERGED = {
   'musikmarketing-2026-komplette-strategie': '/',
   'musikmarketing-2026-kompletter-leitfaden': '/',
@@ -40,6 +41,14 @@ export const MERGED = {
   'spotify-promotion-meta-ads-roi-formel': 'musikmarketing-budget-roi',
   'spotify-release-kampagnen-strategie-die-exakte-schritt-fuer-schritt-methode-mit-meta-ads': 'die-beste-meta-ads-strategie-fuer-spotify-musik-ads-2026',
   'wie-du-den-spotify-algorithmus-zwingst-deine-musik-zu-empfehlen': 'spotify-algorithmus-2026',
+  'youtube-shorts-musik-promotion': 'youtube-shorts-musik',
+  'lokale-musik-promotion-regional-global': '/musik-bekannt-machen/',
+  'lokales-musikmarketing-global': '/musik-bekannt-machen/',
+  'musiker-monetarisierung-9-wege': '/musik-verkaufen/',
+  'ich-habe-300-euro-fure-spotify-ads-ausgegeben-das-ist-passiert': 'spotify-showcase-ads-lohnt-sich-das-wirklich-ein-ehrlicher-erfahrungsbericht-mit-echten-zahlen',
 };
 
-export const mergedPath = (slug) => (MERGED[slug] === '/' ? '/' : MERGED[slug] && `/blog/${MERGED[slug]}/`);
+// Articles taken offline without a successor. The URL answers 404.
+export const REMOVED = new Set(['musik-nfts-web3-marketing']);
+
+export const mergedPath = (slug) => (MERGED[slug]?.startsWith('/') ? MERGED[slug] : MERGED[slug] && `/blog/${MERGED[slug]}/`);
