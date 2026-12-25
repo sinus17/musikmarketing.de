@@ -147,6 +147,9 @@ check('every date in structured data has a time and a time zone', [...pages].fla
   d.querySelectorAll('script[type="application/ld+json"]').flatMap((s) => [...s.rawText.matchAll(/"(uploadDate|datePublished|dateModified)":"([^"]*)"/g)])
     .filter(([, , v]) => !/^\d{4}-\d\d-\d\dT[\d:.]+(Z|[+-]\d\d:\d\d)$/.test(v)).map(([, k, v]) => `${p}: ${k} ${v}`)));
 
+// No video of ours covers this topic.
+const NO_VIDEO = new Set(['/blog/rokk-vs-spotify-streaming-strategien-2026/']);
+
 // Rewritten articles: named author, visible revision date, video data, no leftovers from the old generator
 const HUB_PATHS = readdirSync(join(root, 'src/content/hubs')).map((f) => `/${f.replace(/\.html$/, '')}/`);
 check(`${REWRITTEN.size} rewritten articles and ${HUB_PATHS.length} overview page(s) follow the format`, [...[...REWRITTEN].map((s) => `/blog/${s}/`), ...HUB_PATHS].flatMap((slug) => {
@@ -158,7 +161,7 @@ check(`${REWRITTEN.size} rewritten articles and ${HUB_PATHS.length} overview pag
     ld.find((o) => /^(BlogPosting|Article)$/.test(o['@type']))?.author?.url ? '' : 'author without profile',
     d.querySelector('.meta')?.textContent.includes('Aktualisiert') ? '' : 'no revision date',
     body.querySelectorAll('a[data-yt]').length === ld.filter((o) => o['@type'] === 'VideoObject').length ? '' : 'video without VideoObject',
-    body.querySelector('a[data-yt]') ? '' : 'no video',
+    body.querySelector('a[data-yt]') || NO_VIDEO.has(slug) ? '' : 'no video',
     body.querySelectorAll('a[data-yt]').every((v) => v.parentNode.classList.contains('video')) ? '' : 'video without .video frame',
     body.querySelector('[style], iframe, h1') ? 'style, iframe or h1 in body' : '',
   ].filter(Boolean).map((m) => `${slug}: ${m}`);
