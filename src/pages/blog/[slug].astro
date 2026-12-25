@@ -2,7 +2,7 @@
 import { SHARE_IMAGE } from '../../config.mjs';
 import type { GetStaticPaths } from 'astro';
 import Base from '../../layouts/Base.astro';
-import { getPosts, postUrl, formatDate, lastChange, related, breadcrumbs, organization, abs, AUTHOR, AUTHOR_PATH, person, videoObjects, hubsOf, type Post } from '../../lib/site';
+import { getPosts, postUrl, formatDate, lastChange, related, breadcrumbs, publisher, abs, AUTHOR, AUTHOR_PATH, person, videoObjects, hubsOf, type Post } from '../../lib/site';
 
 export const getStaticPaths = (async () => {
   const posts = await getPosts();
@@ -23,7 +23,7 @@ const posting = {
   description,
   image: abs(image),
   author: d.author === AUTHOR ? person : { '@type': d.author === 'musikmarketing.de' ? 'Organization' : 'Person', name: d.author },
-  publisher: { '@type': 'Organization', name: organization.name, logo: organization.logo },
+  publisher,
   datePublished: d.published.toISOString(),
   dateModified: lastChange(post).toISOString(),
   mainEntityOfPage: { '@type': 'WebPage', '@id': abs(path) },
