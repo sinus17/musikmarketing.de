@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { HUBS, getPosts, postUrl, formatDate, breadcrumbs } from '../../lib/site';
+import { HUBS, getPosts, postUrl, formatDate, lastChange, breadcrumbs } from '../../lib/site';
 const posts = await getPosts();
 ---
 <Base
@@ -23,7 +23,7 @@ const posts = await getPosts();
           <a class="post-row" href={postUrl(p)}>
             <h2>{p.data.title}</h2>
             {p.data.description && <p class="excerpt">{p.data.description}</p>}
-            <div class="meta"><span>{formatDate(p.data.published)}</span><span>•</span><span>{p.data.author}</span></div>
+            <div class="meta"><span>Aktualisiert am {formatDate(lastChange(p))}</span><span>•</span><span>{p.data.author}</span></div>
             {p.data.tags.length > 0 && <ul class="tags">{p.data.tags.map((t) => <li>{t}</li>)}</ul>}
           </a>
         ))}

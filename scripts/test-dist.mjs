@@ -213,6 +213,27 @@ const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 const want = indexable.map(([p]) => SITE + p);
 check('sitemap matches the indexable pages', [...want.filter((u) => !locs.includes(u)).map((u) => 'missing ' + u), ...locs.filter((u) => !want.includes(u)).map((u) => 'extra ' + u), ...(new Set(locs).size === locs.length ? [] : ['duplicate entry'])]);
 
+// 8a. One date per page: visible line, structured data and sitemap agree, and listings show no other one.
+const germanDay = (v) => new Date(v).toLocaleDateString('de-DE', { day: '2-digit', month: 'long', year: 'numeric', timeZone: 'Europe/Berlin' });
+const modified = new Map(indexable.flatMap(([p, d]) => {
+  const m = d.querySelectorAll('script[type="application/ld+json"]').map((s) => s.rawText.match(/"dateModified":"([^"]*)"/)?.[1]).find(Boolean);
+  return m ? [[p, m]] : [];
+}));
+const lastmod = new Map([...sitemap.matchAll(/<loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod>/g)].map((m) => [m[1].slice(SITE.length), m[2]]));
+check(`visible date, dateModified and sitemap lastmod agree on ${modified.size} pages`, modified.size ? [...modified].flatMap(([p, m]) => {
+  const shown = pages.get(p).querySelector('.meta')?.textContent ?? '';
+  return [
+    shown.includes(`Aktualisiert am ${germanDay(m)}`) ? '' : `${p}: visible date differs from ${m}`,
+    lastmod.get(p) === m.slice(0, 10) ? '' : `${p}: lastmod ${lastmod.get(p)} differs from ${m}`,
+  ].filter(Boolean);
+}) : ['no dated pages found']);
+const rows = pages.get('/blog/').querySelectorAll('a.post-row');
+check('article listings show no date that contradicts the article', [
+  ...(rows.length ? [] : ['no article list on /blog/']),
+  ...rows.filter((a) => !a.textContent.includes(`Aktualisiert am ${germanDay(modified.get(a.getAttribute('href')))}`)).map((a) => `/blog/: ${a.getAttribute('href')}`),
+  ...all.filter(([, d]) => d.querySelector('.related-card .date')).map(([p]) => `${p}: date on a related card`),
+]);
+
 // 8b. Leftover Markdown in text, attributes and structured data
 const md = /\*\*|(^|\s)#{2,6}\s|\]\(https?:/;
 check('no leftover Markdown in text, meta tags or structured data', all.flatMap(([path, doc]) => {
