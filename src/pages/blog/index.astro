@@ -1,11 +1,11 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { getPosts, postUrl, formatDate, breadcrumbs } from '../../lib/site';
+import { HUBS, getPosts, postUrl, formatDate, breadcrumbs } from '../../lib/site';
 const posts = await getPosts();
 ---
 <Base
-  title="Musikmarketing Blog: Tipps & Strategien für Artists 2027"
-  description="Musikmarketing Blog mit praxiserprobten Tipps: Spotify Promotion, Instagram Marketing, TikTok Strategien & Release-Planung für Independent Artists."
+  title="Musikmarketing Blog: alle Artikel für Artists und Labels"
+  description="Alle Artikel von musikmarketing.de zu Meta Ads, Spotify, TikTok, Instagram, Releases und Ticketverkauf, für Artists und Labels."
   keywords="Musikmarketing Blog, Artist Marketing, Spotify Tipps, Social Media für Musiker, Musikpromotion, Instagram Marketing, TikTok für Musiker"
   path="/blog/"
   jsonLd={[breadcrumbs(['Blog', '/blog/'])]}
@@ -13,10 +13,10 @@ const posts = await getPosts();
   <div class="page blog-index">
     <div class="container">
       <h1>Musikmarketing Blog</h1>
-      <p class="lead">Praxiserprobte Musikmarketing-Tipps und Strategien für Independent Artists</p>
+      <p class="lead">Hier findest du alle Artikel von musikmarketing.de für Artists und Labels: zu Meta Ads, Spotify, TikTok, Instagram, Releases und Ticketverkauf.</p>
       <div class="intro">
-        <p>Willkommen im <strong>Musikmarketing Blog</strong> von musikmarketing.de. Hier findest du aktuelle Artikel, Guides und Strategien rund um <strong>Musikpromotion</strong>, Social Media Marketing und Artist Development. Alle Inhalte basieren auf praktischer Erfahrung aus hunderten erfolgreichen Kampagnen.</p>
-        <p>Themen: Instagram Marketing für Musiker, Spotify Promotion, TikTok Strategien, Release-Planung, Paid Ads für Artists und vieles mehr.</p>
+        <p>Die meisten Artikel beruhen auf Videos, in denen Philipp Lützenburger eigene Kampagnen zeigt. Wo es kein passendes Video gibt, stützen wir uns auf offizielle Hilfeseiten. Mehr dazu im <a href="/methodik/">Transparenzhinweis</a>.</p>
+        <p>Nach Thema: {HUBS.map((h, i) => <>{i > 0 && ', '}<a href={h.path}>{h.label}</a></>)}</p>
       </div>
       <div class="post-list">
         {posts.map((p) => (
