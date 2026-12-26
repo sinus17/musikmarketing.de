@@ -147,5 +147,5 @@ export const breadcrumbs = (...items: [string, string][]) => ({
 // Last real change of pages without front matter. Shown on the page, in the structured data and in the sitemap.
 export const REVISED = {
   home: new Date('2026-12-23T12:00:00Z'),
-  agency: new Date('2026-12-23T12:00:00Z'),
+  agency: new Date('2026-12-26T12:00:00Z'),
 };
