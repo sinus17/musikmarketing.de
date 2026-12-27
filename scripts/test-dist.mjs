@@ -233,6 +233,12 @@ const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 const want = indexable.map(([p]) => SITE + p);
 check('sitemap matches the indexable pages', [...want.filter((u) => !locs.includes(u)).map((u) => 'missing ' + u), ...locs.filter((u) => !want.includes(u)).map((u) => 'extra ' + u), ...(new Set(locs).size === locs.length ? [] : ['duplicate entry'])]);
 
+// 8. Every article and SEO page links to at least three other pages from its own text (boxes and "related" lists do not count).
+const textLinks = (path) => new Set(pages.get(path).querySelectorAll('.article-body a[href^="/"], .podcast .container > p a[href^="/"]')
+  .filter((el) => !el.closest('.cta') && el.closest('p, li, td, dd'))
+  .map((el) => el.getAttribute('href').replace(/[#?].*/, '')).filter((h) => h.endsWith('/') && h !== '/' && h !== path));
+check('at least three internal links in the text of every article and SEO page', locs.map((u) => u.slice(SITE.length)).filter((p) => !['/', '/blog/'].includes(p) && textLinks(p).size < 3).map((p) => `${p} ${textLinks(p).size}`));
+
 // 8a. One date per page: visible line, structured data and sitemap agree, and listings show no other one.
 const germanDay = (v) => new Date(v).toLocaleDateString('de-DE', { day: '2-digit', month: 'long', year: 'numeric', timeZone: 'Europe/Berlin' });
 const modified = new Map(indexable.flatMap(([p, d]) => {
