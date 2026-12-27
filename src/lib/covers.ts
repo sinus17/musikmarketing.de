@@ -16,6 +16,7 @@ const TEXT: Record<string, [string, string]> = {
   'rokk-vs-spotify-streaming-strategien-2026': ['Rokk vs.|Spotify', 'Multi-Streaming'],
   'song-so-funktionen-kosten': ['song.so', 'Anzeige: eigenes Tool'],
   'spotify-algorithmus-2026': ['Spotify-|Algorithmus', 'Was du steuerst'],
+  'spotify-gruener-haken': ['Grüner|Haken', 'Verified by Spotify'],
   'spotify-marketing-streams': ['Mehr|Streams', 'Spotify-Marketing'],
   'spotify-showcase-ads-lohnt-sich-das-wirklich-ein-ehrlicher-erfahrungsbericht-mit-echten-zahlen': ['Showcase|Ads', 'Lohnt sich das?'],
   'tiktok-fuer-musiker-guide-2026': ['TikTok|Guide', 'Für Musiker'],
