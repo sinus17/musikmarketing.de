@@ -142,6 +142,12 @@ for (const [label, get] of [['title', (d) => d.querySelector('title')?.textConte
   }));
 }
 const indexable = all.filter(([p]) => p !== '/404.html');
+check('descriptions have at most 155 characters', indexable.map(([p, d]) => [p, d.querySelector('meta[name="description"]')?.getAttribute('content')?.trim().length ?? 0]).filter(([, n]) => n > 155).map(([p, n]) => `${p}: ${n}`));
+check('pages linking to song.so or SwipeUp in the text name the owner', indexable.filter(([, d]) => {
+  const main = d.querySelector('main');
+  return main?.querySelectorAll('a[href]').some((a) => /^https:\/\/([\w-]+\.)?(song\.so|swipeup-marketing\.com)/.test(a.getAttribute('href')))
+    && !/gehör\w*[^.]{0,40}Philipp Lützenburger|Agentur von Philipp Lützenburger/.test(oneLine(main));
+}).map(([p]) => p));
 check('canonical and og:url equal own URL', indexable.filter(([p, d]) =>
   d.querySelector('link[rel="canonical"]')?.getAttribute('href') !== SITE + p || d.querySelector('meta[property="og:url"]')?.getAttribute('content') !== SITE + p).map(([p]) => p));
 check('valid JSON-LD', indexable.flatMap(([p, d]) => {
