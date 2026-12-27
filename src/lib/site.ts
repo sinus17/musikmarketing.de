@@ -15,6 +15,9 @@ export async function getPosts(): Promise<Post[]> {
   return (await getCollection('blog')).sort((a, b) => +b.data.created - +a.data.created);
 }
 
+/** Ads for our own products carry the tag "Anzeige". They stay out of the lists that recommend articles and are only listed, labelled, on /blog/. */
+export const isAd = (p: Post) => p.data.tags.includes('Anzeige');
+
 export const lastChange = (p: Post | Hub) => p.data.updated ?? p.data.published;
 export const postUrl = (p: Post) => `/blog/${p.id}/`;
 
@@ -22,7 +25,7 @@ export const postUrl = (p: Post) => `/blog/${p.id}/`;
 export function related(post: Post, all: Post[], count = 12): Post[] {
   const tags = new Set(post.data.tags.map((t) => t.toLowerCase()));
   const score = (p: Post) => p.data.tags.filter((t) => tags.has(t.toLowerCase())).length;
-  return all.filter((p) => p.id !== post.id).sort((a, b) => score(b) - score(a) || +b.data.created - +a.data.created).slice(0, count);
+  return all.filter((p) => p.id !== post.id && !isAd(p)).sort((a, b) => score(b) - score(a) || +b.data.created - +a.data.created).slice(0, count);
 }
 
 /** Overview pages and the articles that link back to them. */
