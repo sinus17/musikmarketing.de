@@ -109,6 +109,12 @@ check('no unproven song.so claims or customer quotes', [...pages].flatMap(([p, d
   const hit = oneLine(d.querySelector('main') ?? d).match(/98 ?% ?(Tracking|Genauigkeit)|92,4 ?%|Fingerprinting|95 ?%\+? Genauigkeit|bypass|bessere Ad Performance|3x bessere ROAS|kostenlose Tier|29-99 ?€|AdBlock-Bypass|Event Match Quality \(EMQ\) von|ZOOM\.LIKE|WILLRYTE|Phandelic/);
   return hit ? [`${p}: ${hit[0]}`] : [];
 }));
+// song.so has no pre-saves (confirmed by Philipp on 27 December 2026)
+check('no page claims that song.so offers pre-saves', [...pages].flatMap(([p, d]) => {
+  const hit = oneLine(d.querySelector('main') ?? d).match(/song\.so (verbindet|bietet|hat|kann)[^.]{0,80}Pre-Save|ja, Dienste nicht angegeben/i);
+  const row = d.querySelectorAll('tr').find((r) => /^\s*song\.so/.test(r.textContent) && /^ja/.test(r.querySelector('td[data-label="Pre-Save"]')?.textContent.trim() ?? ''));
+  return hit || row ? [`${p}: ${hit?.[0] ?? 'table says yes'}`] : [];
+}));
 check('every page that names song.so in the text discloses the ownership', [...pages].filter(([p]) => p !== '/blog/').flatMap(([p, d]) => {
   const text = oneLine(d.querySelector('main') ?? d);
   return /song\.so/i.test(text) && !/unser(em)? eigenes? Produkt|mein(em)? eigene[ns] Produkt|song\.so gehört|song\.so und die Agentur SwipeUp gehören|geh(ört|ören) zu(sammen| Philipp)|gehört zu Philipp|eigenem Tool/i.test(text) ? [`${p}: disclosure missing`] : [];
