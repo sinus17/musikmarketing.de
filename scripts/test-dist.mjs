@@ -114,6 +114,14 @@ check('every page that names song.so in the text discloses the ownership', [...p
   return /song\.so/i.test(text) && !/unser(em)? eigenes? Produkt|mein(em)? eigene[ns] Produkt|song\.so gehört|song\.so und die Agentur SwipeUp gehören|geh(ört|ören) zu(sammen| Philipp)|gehört zu Philipp|eigenem Tool/i.test(text) ? [`${p}: disclosure missing`] : [];
 }));
 
+// Ads for our own products (tag "Anzeige"): labelled above the text and on /blog/, never among recommended articles
+const AD = '/blog/song-so-funktionen-kosten/';
+check('the song.so ad is labelled and not recommended as an article', [
+  ...(/^Anzeige in eigener Sache/.test(oneLine(pages.get(AD)?.querySelector('.note')).trim()) ? [] : ['label above the text missing']),
+  ...(/Anzeige in eigener Sache/.test(oneLine(pages.get('/blog/')?.querySelector(`a.post-row[href="${AD}"]`))) ? [] : ['label on /blog/ missing']),
+  ...[...pages].filter(([p, d]) => p !== '/blog/' && d.querySelector(`.related a[href="${AD}"], footer a[href="${AD}"], a.post-card[href="${AD}"]`)).map(([p]) => `${p}: recommends the ad`),
+]);
+
 // 3-6. Head and structure
 const all = [...pages];
 check('exactly one H1 per page', all.filter(([, d]) => d.querySelectorAll('h1').length !== 1).map(([p, d]) => `${p}: ${d.querySelectorAll('h1').length}`));

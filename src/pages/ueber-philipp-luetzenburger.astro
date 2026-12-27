@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
-import { agency, breadcrumbs, getPosts, postUrl, person, AUTHOR, AUTHOR_PATH } from '../lib/site';
-const articles = (await getPosts()).filter((p) => p.data.author === AUTHOR);
+import { agency, breadcrumbs, getPosts, isAd, postUrl, person, AUTHOR, AUTHOR_PATH } from '../lib/site';
+const articles = (await getPosts()).filter((p) => p.data.author === AUTHOR && !isAd(p));
 const jsonLd = [
   { '@type': 'ProfilePage', mainEntity: { ...person, jobTitle: 'Gründer und Geschäftsführer', worksFor: agency, knowsAbout: ['Musikmarketing', 'Meta Ads', 'Spotify-Kampagnen', 'Ticketverkauf für Touren'] } },
   breadcrumbs(['Über Philipp Lützenburger', AUTHOR_PATH]),

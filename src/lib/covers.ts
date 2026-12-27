@@ -14,6 +14,7 @@ const TEXT: Record<string, [string, string]> = {
   'musikmarketing-budget-roi': ['Was|kostet’s?', 'Budget und Aufteilung'],
   'musikmarketing-strategie-5-schritt-plan': ['5|Schritte', 'Plan für deinen Release'],
   'rokk-vs-spotify-streaming-strategien-2026': ['Rokk vs.|Spotify', 'Multi-Streaming'],
+  'song-so-funktionen-kosten': ['song.so', 'Anzeige: eigenes Tool'],
   'spotify-algorithmus-2026': ['Spotify-|Algorithmus', 'Was du steuerst'],
   'spotify-marketing-streams': ['Mehr|Streams', 'Spotify-Marketing'],
   'spotify-showcase-ads-lohnt-sich-das-wirklich-ein-ehrlicher-erfahrungsbericht-mit-echten-zahlen': ['Showcase|Ads', 'Lohnt sich das?'],
