@@ -13,6 +13,7 @@ const perPage = 12;
       <h1>{title}</h1>
       <p class="lead">{description}</p>
       <p>In den Folgen kommen song.so und SwipeUp vor. Beide gehören zu Philipp Lützenburger, der diese Seite betreibt.</p>
+      <p>Lieber lesen? Zu den Themen gibt es auch Artikel: <a href="/fanbase-aufbauen/">Fanbase aufbauen</a>, <a href="/blog/musikmarketing-strategie-5-schritt-plan/">Musikmarketing-Plan in 5 Schritten</a> und <a href="/blog/mehr-tickets-verkaufen-mit-meta-ads-touren-konzerte-und-festivals/">Tickets verkaufen mit Meta Ads</a>.</p>
       <Pager name="seite" pages={Math.ceil(episodes.length / perPage)}>
         <div class="grid cols-3">
           {episodes.map((e, i) => (
