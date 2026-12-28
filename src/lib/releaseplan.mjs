@@ -1,0 +1,121 @@
+// Release plan generator: rules, calculation and output. Used by the page at build time and by the browser.
+const DAY = 864e5;
+export const RULES = {
+  minGap: 4, maxGap: 8,          // weeks between two releases
+  lead: { fertig: 6, mix: 8, skizze: 14 }, // weeks from the start of the plan to the earliest release
+  lastWeek: 47,                  // last release week, so that its 30 days of ads still fit into the 12 months
+  master: -28, postFrom: -11, postTo: 14, adsTo: 29, // days relative to the release Friday
+  days: 365,
+};
+export const LABELS = { fertig: 'fertig gemastert', mix: 'fast fertig', skizze: 'geplant' };
+export const POST_DAYS = RULES.postTo - RULES.postFrom + 1;
+
+export const addDays = (d, n) => new Date(+d + n * DAY);
+/** 'YYYY-MM-DD' to a UTC date, null if invalid. */
+export const parseDay = (s) => {
+  const d = /^\d{4}-\d\d-\d\d$/.test(s ?? '') ? new Date(s + 'T00:00:00Z') : null;
+  return d && !isNaN(+d) && iso(d) === s ? d : null;
+};
+export const iso = (d) => d.toISOString().slice(0, 10);
+const de = (d) => iso(d).split('-').reverse().join('.');
+const short = (d) => de(d).slice(0, 6);
+const count = (n) => Math.min(30, Math.max(0, Math.floor(Number(n)) || 0));
+
+/** Spread the songs over 12 months: finished ones first, every gap between 4 and 8 weeks. */
+export function makePlan(input) {
+  const { minGap, maxGap, lead, lastWeek } = RULES;
+  const start = input.start;
+  const songs = ['fertig', 'mix', 'skizze'].flatMap((kind) => Array(count(input[kind])).fill(kind));
+  const friday = addDays(start, (5 - start.getUTCDay() + 7) % 7);
+  const weeks = [];
+  for (const [i, kind] of songs.entries()) {
+    if (!i) { weeks.push(lead[kind]); continue; }
+    const last = weeks[i - 1];
+    // Songs that can still follow, this one included.
+    const left = Math.min(songs.length - i, Math.floor((lastWeek - last) / minGap));
+    if (left < 1) break;
+    const gap = Math.min(maxGap, Math.max(minGap, Math.round((lastWeek - last) / left)));
+    const week = Math.max(last + gap, lead[kind]);
+    if (week > lastWeek) break;
+    weeks.push(week);
+  }
+  const releases = weeks.map((w, i) => {
+    const date = addDays(friday, w * 7);
+    return {
+      kind: songs[i], date, title: input.titles?.[i]?.trim() || `Song ${i + 1}`,
+      master: addDays(date, RULES.master), postFrom: addDays(date, RULES.postFrom), postTo: addDays(date, RULES.postTo), adsTo: addDays(date, RULES.adsTo),
+    };
+  });
+  const gaps = weeks.slice(1).map((w, i) => w - weeks[i]);
+  const rest = lastWeek - (weeks.at(-1) ?? 0);
+  return { start, end: addDays(start, RULES.days - 1), releases, gaps, total: songs.length, over: songs.length - releases.length, missing: releases.length && rest >= minGap ? Math.ceil(rest / maxGap) : 0 };
+}
+
+export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const range = (a, b) => (a === b ? `${a}` : `${a} bis ${b}`);
+const songsWord = (n) => (n === 1 ? '1 Song' : `${n} Songs`);
+
+export function renderSummary(p) {
+  if (!p.releases.length) return '<p>Trag mindestens einen Song ein, dann erscheint hier dein Plan.</p>';
+  const n = p.releases.length;
+  const facts = [
+    [n, n === 1 ? 'Release' : 'Releases'],
+    ...(p.gaps.length ? [[range(Math.min(...p.gaps), Math.max(...p.gaps)), 'Wochen Abstand']] : []),
+    [n * POST_DAYS, 'Tage mit Video'],
+  ];
+  const notes = [
+    p.missing && `Dein Plan endet am ${de(p.releases.at(-1).date)}, danach ist noch Platz. Mit ${songsWord(p.missing)} mehr sind die 12 Monate voll.`,
+    p.over && `${songsWord(p.over)} ${p.over === 1 ? 'passt' : 'passen'} bei mindestens vier Wochen Abstand nicht mehr in die 12 Monate. ${p.over === 1 ? 'Heb ihn' : 'Heb sie'} für das nächste Jahr auf oder fass Songs zu einer EP zusammen.`,
+  ].filter(Boolean);
+  return `<ul class="rp-facts">${facts.map(([a, b]) => `<li><strong>${a}</strong> ${b}</li>`).join('')}</ul>${notes.map((t) => `<p>${t}</p>`).join('')}`;
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+export function renderTimeline(p) {
+  if (!p.releases.length) return '';
+  const day = (d) => Math.round((d - p.start) / DAY);
+  const pos = (d) => `left:${(day(d) / RULES.days * 100).toFixed(3)}%`;
+  const width = (a, b) => `width:${((day(b) - day(a) + 1) / RULES.days * 100).toFixed(3)}%`;
+  const months = [];
+  for (let d = new Date(Date.UTC(p.start.getUTCFullYear(), p.start.getUTCMonth(), 1)); d <= p.end; d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1))) {
+    const from = d < p.start ? p.start : d;
+    const next = addDays(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1)), -1);
+    const to = next > p.end ? p.end : next;
+    // A few leftover days at either end are too narrow for a name.
+    months.push(`<span style="${pos(from)};${width(from, to)}">${day(to) - day(from) > 13 ? `<b>${MONTHS[d.getUTCMonth()]}</b>` : ''}</span>`);
+  }
+  const weeks = [];
+  for (let d = addDays(p.start, (8 - p.start.getUTCDay()) % 7); d <= p.end; d = addDays(d, 7)) weeks.push(`<span style="${pos(d)}">${short(d)}</span>`);
+  return `<div class="rp-months" aria-hidden="true">${months.join('')}</div><div class="rp-weeks" aria-hidden="true">${weeks.join('')}</div>${p.releases.map((r, i) => `<div class="rp-row"><button type="button" class="rp-name" data-go="${i}"><b data-name="${i}">${esc(r.title)}</b> ${de(r.date)}</button><div class="rp-bars" aria-hidden="true"><i class="rp-post" style="${pos(r.postFrom)};${width(r.postFrom, r.postTo)}"><span>Posten ab ${short(r.postFrom)}</span></i><i class="rp-ads" style="${pos(r.date)};${width(r.date, r.adsTo)}"><span>Ads bis ${short(r.adsTo)}</span></i><i class="rp-day" style="${pos(r.date)}"></i></div></div>`).join('')}`;
+}
+
+export const renderRows = (p) => p.releases.map((r, i) => `<tr><td><strong>${de(r.date)}</strong></td><td data-label="Song"><input type="text" maxlength="60" data-title="${i}" value="${esc(r.title)}" aria-label="Titel von Song ${i + 1}"> <small>${LABELS[r.kind]}</small></td><td data-label="Master beim Vertrieb bis">${de(r.master)}</td><td data-label="Täglich posten">${de(r.postFrom)} bis ${de(r.postTo)}</td><td data-label="Ads mindestens">${de(r.date)} bis ${de(r.adsTo)}</td></tr>`).join('');
+
+export const toCsv = (p) => '\ufeff' + [['Release', 'Song', 'Stand', 'Master beim Vertrieb bis', 'Posten ab', 'Posten bis', 'Ads ab', 'Ads mindestens bis'],
+  ...p.releases.map((r) => [de(r.date), r.title, LABELS[r.kind], de(r.master), de(r.postFrom), de(r.postTo), de(r.date), de(r.adsTo)])]
+  .map((row) => row.map((c) => `"${c.replace(/"/g, '""')}"`).join(';')).join('\r\n') + '\r\n';
+
+/** Calendar lines may have at most 75 bytes, longer ones continue after a space. */
+const fold = (line) => {
+  const out = [''];
+  let size = 0;
+  for (const c of line) {
+    const n = new TextEncoder().encode(c).length;
+    if (size + n > 74) { out.push(' '); size = 1; }
+    out[out.length - 1] += c;
+    size += n;
+  }
+  return out.join('\r\n');
+};
+export function toIcs(p, now = new Date()) {
+  const text = (s) => s.replace(/\\/g, '\\\\').replace(/([;,])/g, '\\$1').replace(/\s+/g, ' ');
+  const plain = (d) => iso(d).replaceAll('-', '');
+  const stamp = now.toISOString().replace(/[-:]|\.\d+/g, '');
+  const events = p.releases.flatMap((r, i) => [
+    ['master', r.master, r.master, `Master beim Vertrieb: ${r.title}`],
+    ['posten', r.postFrom, r.postTo, `Täglich posten: ${r.title}`],
+    ['release', r.date, r.date, `Release: ${r.title}`],
+    ['ads', r.date, r.adsTo, `Ads laufen: ${r.title}`],
+  ].map(([id, from, to, title]) => ['BEGIN:VEVENT', `UID:${plain(p.start)}-${i + 1}-${id}@musikmarketing.de`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${plain(from)}`, `DTEND;VALUE=DATE:${plain(addDays(to, 1))}`, `SUMMARY:${text(title)}`, 'TRANSP:TRANSPARENT', 'END:VEVENT']));
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//musikmarketing.de//Release-Plan//DE', 'CALSCALE:GREGORIAN', ...events.flat(), 'END:VCALENDAR'].map(fold).join('\r\n') + '\r\n';
+}

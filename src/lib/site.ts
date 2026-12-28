@@ -152,4 +152,5 @@ export const breadcrumbs = (...items: [string, string][]) => ({
 export const REVISED = {
   home: new Date('2026-12-23T12:00:00Z'),
   agency: new Date('2026-12-28T12:00:00Z'),
+  releasePlan: new Date('2026-12-28T12:00:00Z'),
 };
