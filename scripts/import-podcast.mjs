@@ -14,7 +14,7 @@ const tag = (item, name) => {
 };
 const episodes = [...xml.matchAll(/<item>[\s\S]*?<\/item>/g)].map(([item]) => ({
   title: tag(item, 'title').trim(),
-  description: decode(tag(item, 'description').replace(/<[^>]*>/g, '')).trim(),
+  description: decode(tag(item, 'description').replace(/<[^>]*>/g, '')).replace(/\s+[–—]\s+/g, ', ').trim(),
   publishedAt: new Date(tag(item, 'pubDate')).toISOString(),
   duration: tag(item, 'itunes:duration'),
   link: tag(item, 'link').trim(),

@@ -303,5 +303,20 @@ check('404 page, no /admin, no SPA fallback', [
   }),
 ]);
 
+// 12. No AI tells (same groups as Philipp's app Unmark): dashes used as punctuation, invisible characters, look-alike letters, stock phrases.
+const TELLS = {
+  Gedankenstrich: /—|\s–\s|\d–\d/g,
+  'unsichtbares Zeichen': /[\u00ad\u061c\u115f\u1160\u180e\u200b-\u200f\u2028-\u202e\u2060-\u206f\u2800\u3164\ufe00-\ufe0f\ufeff]|[\u{e0000}-\u{e01ef}]/gu,
+  'falscher Buchstabe': /(?=\p{L}*\p{Script=Latin})(?=\p{L}*[\p{Script=Cyrillic}\p{Script=Greek}])\p{L}+|[\uff01-\uff5e]|[\u{1d400}-\u{1d7ff}]/gu,
+  Floskel: /in der heutigen (schnelllebigen|digitalen)|in einer welt, in der|es ist wichtig zu (beachten|erwähnen|betonen)|es sei (angemerkt|erwähnt)|spielt eine (entscheidende|zentrale|wesentliche) rolle|eintauchen|auf das nächste level|auf die nächste stufe|game.?changer|nahtlos|maßgeschneidert|ganzheitlich|bahnbrechend|des weiteren|zusammenfassend|abschließend lässt|volle[sn]? potenzial|potenzial (voll )?(ausschöpfen|entfalten)|ständig (wandelnd|verändernd)|dreh- und angelpunkt|facettenreich/gi,
+};
+// Real names of other people's works keep their spelling.
+const NAMES = ['„23:59 – Der Musikbusiness Podcast“'];
+check('no AI tells in text, descriptions and alt texts', all.flatMap(([p, d]) => {
+  const parts = [d.querySelector('title')?.textContent, d.querySelector('body')?.structuredText, ...d.querySelectorAll('meta[content]').map((m) => m.getAttribute('content')), ...d.querySelectorAll('[alt], [aria-label]').flatMap((n) => [n.getAttribute('alt'), n.getAttribute('aria-label')])];
+  const text = NAMES.reduce((t, n) => t.replaceAll(n, ''), parts.filter(Boolean).join(' | '));
+  return Object.entries(TELLS).flatMap(([name, re]) => [...text.matchAll(re)].map((m) => `${p}: ${name} bei „${text.slice(Math.max(0, m.index - 25), m.index + m[0].length + 25).replace(/\s+/g, ' ')}“`));
+}));
+
 console.log(failed ? `\n${failed} check(s) failed.` : `\nAll checks passed (${pages.size} pages).`);
 process.exit(failed ? 1 : 0);
