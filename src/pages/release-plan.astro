@@ -91,7 +91,7 @@ const fields = [
 
             <section class="rp-content" aria-labelledby="rp-content-title">
               <h2 id="rp-content-title">Content-Plan für dein erstes Release</h2>
-              <p>So können die {POST_DAYS} Posting-Tage für <strong id="rp-first">{first.title}</strong> aussehen: jeden Tag ein Video, und nie zweimal hintereinander dieselbe Art. Tipp auf einen Tag, dann siehst du die Idee und Beispielvideos. Tausch aus, was nicht zu dir passt.</p>
+              <p>Ein Beispiel für <strong id="rp-first">{first.title}</strong>: {POST_DAYS} Tage, jeden Tag ein Video. Die Bilder stammen aus echten Videos anderer Artists. Tipp auf einen Tag, dann siehst du die Idee dahinter und weitere Beispiele. Was nicht zu dir passt, tauschst du aus.</p>
               <ul class="rp-legend rp-kinds">{Object.keys(ICONS).slice(0, 4).map((k) => <li class={kindClass(k)}><Fragment set:html={icon(k)} />{k}</li>)}</ul>
               <div class="rp-cal" id="rp-cal">
                 {['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map((d) => <span class="rp-wd" aria-hidden="true">{d}</span>)}
@@ -103,25 +103,29 @@ const fields = [
                       {week.map((c) => (
                         <button type="button" class={`rp-cell ${kindClass(c.kind)}${c.day === 0 ? ' is-release' : ''}`} aria-expanded={c.day === 0 ? 'true' : 'false'} aria-controls={`rp-d${c.day}`}>
                           <span class="rp-num"><span data-day={c.day}>{on(c.day)}</span>{c.day === 0 && <b>Release</b>}</span>
-                          <span class="rp-tile"><Fragment set:html={icon(c.kind)} /><span class="rp-hook">{c.hook}</span></span>
+                          <span class="rp-tile">{c.examples[0] && <img src={c.examples[0].image} alt="" width="324" height="576" loading="lazy" decoding="async" />}<Fragment set:html={icon(c.kind)} /></span>
                           <span class="rp-format">{c.format}</span>
                         </button>
                       ))}
                       {week.length < 7 && <p class="rp-free">Posting-Pause: Zeit, um Videos für den nächsten Song zu drehen.</p>}
                       {week.map((c) => (
                         <div class="rp-detail" id={`rp-d${c.day}`} hidden={c.day !== 0}>
-                          <div class={`rp-phone ${kindClass(c.kind)}`} aria-hidden="true"><Fragment set:html={icon(c.kind)} /><span class="rp-hook">{c.hook}</span></div>
-                          <div>
+                          <div class="rp-about">
                             <p class="rp-when">{weekday(c.day)}, <span data-day={c.day}>{on(c.day)}</span> <span class={`rp-kind ${kindClass(c.kind)}`}>{c.kind}</span></p>
                             <p class="rp-what">{c.format}</p>
                             <p class="rp-idea">{c.idea}</p>
-                            <p class="rp-say"><strong>Text im Bild:</strong> „{c.hook}“</p>
-                            <p class="rp-ex"><strong>{c.link ? 'Beispiele' : c.examples.length ? 'Ähnliche Videos' : 'Zum Nachsehen'}</strong></p>
-                            <ul class="rp-ex">
-                              {c.examples.map((v) => <li><a href={v.link} target="_blank" rel="noopener">{v.text}</a></li>)}
-                              <li><a href={c.link || c.more.link} target="_blank" rel="noopener">{c.link ? 'Anleitung zum Format' : c.more.text}</a></li>
-                            </ul>
+                            <p class="rp-more"><a href={c.link || c.more.link} target="_blank" rel="noopener">{c.link ? 'Anleitung zum Format' : c.more.text}</a></p>
                           </div>
+                          {c.examples.length > 0 && (
+                            <ul class="rp-videos">
+                              {c.examples.map((v) => (
+                                <li><a href={v.link} target="_blank" rel="noopener">
+                                  <img src={v.image} alt="" width="324" height="576" loading="lazy" decoding="async" />
+                                  <span>{v.text}</span>
+                                </a><small>{v.credit}</small></li>
+                              ))}
+                            </ul>
+                          )}
                         </div>
                       ))}
                     </Fragment>
@@ -131,7 +135,7 @@ const fields = [
               <div class="rp-actions">
                 <button type="button" class="button" data-export="content">Videos in den Kalender (.ics)</button>
               </div>
-              <p class="rp-hint">Die Formate stammen aus den <a href={LIBRARY} target="_blank" rel="noopener">kostenlosen Content-Ideen von SwipeUp</a>. SwipeUp gehört mir (Philipp Lützenburger). Die Beispiele sind Videos anderer Artists in der Library von SwipeUp. Die Texte im Bild sind Vorschläge, ersetz sie durch deine Geschichte. Die Verteilung auf die Tage ist unser Vorschlag.</p>
+              <p class="rp-hint">Die Formate stammen aus den <a href={LIBRARY} target="_blank" rel="noopener">kostenlosen Content-Ideen von SwipeUp</a>. SwipeUp gehört mir (Philipp Lützenburger). Die Beispielvideos sind in der Library von SwipeUp gesammelt, die Rechte liegen bei den genannten Accounts. Ein Klick öffnet das Video dort. Die Verteilung auf die Tage ist unser Vorschlag.</p>
             </section>
           </div>
         </section>
