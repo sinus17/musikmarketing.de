@@ -7,7 +7,7 @@ const path = '/release-plan/';
 const description = 'Plane deine Musik-Releases für 12 Monate: Der kostenlose Generator macht aus deinen Songs einen Release-Kalender mit Terminen und Content-Plan.';
 // Example shown until the browser has calculated the visitor's own plan.
 const example = { fertig: 3, mix: 2, skizze: 5 };
-const start = '2027-02-22';
+const start = '2027-02-26'; // a Friday
 const plan = makePlan({ start: parseDay(start), ...example });
 const counts = [7, 8, 9, 10, 11, 12].map((n) => ({ n, gaps: makePlan({ start: parseDay(start), fertig: n }).gaps }));
 const first = plan.releases[0];
@@ -57,8 +57,8 @@ const fields = [
             </div>
           ))}
           <div class="rp-field">
-            <label for="rp-start">Plan beginnt am <small>in 8 Wochen (genug Zeit, um alles vorzubereiten)</small></label>
-            <input id="rp-start" name="start" type="date" value={start} required />
+            <label for="rp-start">Erstes Release am <small>immer freitags, posten ab Mo, <span id="rp-posting">{short(first.postFrom)}</span></small></label>
+            <input id="rp-start" name="start" type="date" min="2026-01-02" step="7" value={start} required />
           </div>
         </form>
 
@@ -87,7 +87,7 @@ const fields = [
               <button type="button" class="button" data-export="csv">Als Tabelle (.csv)</button>
               <button type="button" class="button" data-export="print">Drucken oder als PDF</button>
             </div>
-            <p class="rp-hint">Die Songtitel kannst du in der Tabelle überschreiben. Ist die Zeitleiste vergrößert, springst du mit einem Tipp auf den Songnamen zu seinen Terminen. Deine Eingaben bleiben in deinem Browser. Anzahl und Startdatum stehen in der Adresszeile: Speicherst du die Seite als Lesezeichen, ist der Plan wieder da, die Titel musst du neu eintragen.</p>
+            <p class="rp-hint">Die Songtitel kannst du in der Tabelle überschreiben. Ist die Zeitleiste vergrößert, springst du mit einem Tipp auf den Songnamen zu seinen Terminen. Deine Eingaben bleiben in deinem Browser. Anzahl und Datum stehen in der Adresszeile: Speicherst du die Seite als Lesezeichen, ist der Plan wieder da, die Titel musst du neu eintragen.</p>
 
             <section class="rp-content" aria-labelledby="rp-content-title">
               <h2 id="rp-content-title">Content-Plan für Musiker: {POST_DAYS} Video-Ideen für dein erstes Release</h2>
@@ -148,9 +148,9 @@ const fields = [
           <h2>So entsteht dein Release-Plan</h2>
           <ul>
             <li><strong>Reihenfolge:</strong> erst die fertigen Songs, dann die fast fertigen, dann die geplanten. So gewinnst du Zeit für alles, was noch nicht steht.</li>
-            <li><strong>Erstes Release:</strong> am ersten Freitag ab dem Startdatum. Vorgeschlagen ist ein Start in 8 Wochen. Bis dahin sind Mix, Master und die ersten Videos fertig. Hast du nur Skizzen, kommt der erste Song 6 Wochen später. Das sind Planwerte, dein Studio kann schneller oder langsamer sein.</li>
+            <li><strong>Erstes Release:</strong> an dem Freitag, den du auswählst. Vorgeschlagen ist der erste Freitag nach 8 Wochen Vorbereitung. Bis dahin sind Mix, Master und die ersten Videos fertig. Hast du nur Skizzen, liegt der Vorschlag 6 Wochen später. Nimmst du einen anderen Wochentag, rückt der Plan auf den nächsten Freitag. Das sind Planwerte, dein Studio kann schneller oder langsamer sein.</li>
             <li><strong>Abstand:</strong> mindestens 4, höchstens 8 Wochen, immer an einem Freitag.</li>
-            <li><strong>Master beim Vertrieb:</strong> 4 Wochen vor dem Release, beim ersten Song also schon vor dem Startdatum. Dann reicht die Zeit für die Lieferung und den <a href="/blog/weshalb-du-nicht-in-spotify-editorial-playlists-kommst-warum-das-nicht-schlimm-ist/">Vorschlag an die Spotify-Redaktion</a>.</li>
+            <li><strong>Master beim Vertrieb:</strong> 4 Wochen vor dem Release. Dann reicht die Zeit für die Lieferung und den <a href="/blog/weshalb-du-nicht-in-spotify-editorial-playlists-kommst-warum-das-nicht-schlimm-ist/">Vorschlag an die Spotify-Redaktion</a>.</li>
             <li><strong>Posten:</strong> ab Montag in der Woche vor dem Release, jeden Tag ein Video, bis zwei Wochen danach. Das sind {POST_DAYS} Tage je Song.</li>
             <li><strong>Ads:</strong> ab dem Release-Freitag, mindestens 30 Tage.</li>
           </ul>

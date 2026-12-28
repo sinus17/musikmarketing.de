@@ -2,8 +2,8 @@
 const DAY = 864e5;
 export const RULES = {
   minGap: 4, maxGap: 8,          // weeks between two releases
-  prepare: 8,                    // weeks between today and the suggested start, used to get everything ready
-  lead: { fertig: 0, mix: 0, skizze: 6 }, // weeks from the start of the plan to the earliest release
+  prepare: 8,                    // weeks between today and the suggested first release, used to get everything ready
+  lead: { fertig: 0, mix: 0, skizze: 6 }, // weeks a sketch needs longer than a finished song
   lastWeek: 47,                  // last release week, so that its 30 days of ads still fit into the 12 months
   master: -28, postFrom: -11, postTo: 14, adsTo: 29, // days relative to the release Friday
   days: 365,
@@ -22,26 +22,30 @@ const de = (d) => iso(d).split('-').reverse().join('.');
 export const short = (d) => de(d).slice(0, 6);
 const count = (n) => Math.min(30, Math.max(0, Math.floor(Number(n)) || 0));
 
-/** Spread the songs over 12 months: finished ones first, every gap between 4 and 8 weeks. */
+/** The date itself if it is a Friday, otherwise the next one. */
+export const toFriday = (d) => addDays(d, (5 - d.getUTCDay() + 7) % 7);
+/** Suggested first release: a Friday with enough time to prepare, more if there are only sketches. */
+export const suggestStart = (today, onlySketches) => toFriday(addDays(today, (RULES.prepare + (onlySketches ? RULES.lead.skizze : 0)) * 7));
+
+/** Spread the songs over 12 months: finished ones first, every gap between 4 and 8 weeks. The plan starts with the first release, always on a Friday. */
 export function makePlan(input) {
   const { minGap, maxGap, lead, lastWeek } = RULES;
-  const start = input.start;
+  const start = toFriday(input.start);
   const songs = ['fertig', 'mix', 'skizze'].flatMap((kind) => Array(count(input[kind])).fill(kind));
-  const friday = addDays(start, (5 - start.getUTCDay() + 7) % 7);
   const weeks = [];
   for (const [i, kind] of songs.entries()) {
-    if (!i) { weeks.push(lead[kind]); continue; }
+    if (!i) { weeks.push(0); continue; }
     const last = weeks[i - 1];
     // Songs that can still follow, this one included.
     const left = Math.min(songs.length - i, Math.floor((lastWeek - last) / minGap));
     if (left < 1) break;
     const gap = Math.min(maxGap, Math.max(minGap, Math.round((lastWeek - last) / left)));
-    const week = Math.max(last + gap, lead[kind]);
+    const week = Math.max(last + gap, songs[0] === 'skizze' ? 0 : lead[kind]);
     if (week > lastWeek) break;
     weeks.push(week);
   }
   const releases = weeks.map((w, i) => {
-    const date = addDays(friday, w * 7);
+    const date = addDays(start, w * 7);
     return {
       kind: songs[i], date, title: input.titles?.[i]?.trim() || `Song ${i + 1}`,
       master: addDays(date, RULES.master), postFrom: addDays(date, RULES.postFrom), postTo: addDays(date, RULES.postTo), adsTo: addDays(date, RULES.adsTo),
@@ -68,7 +72,7 @@ export function renderSummary(p, today) {
   ];
   const [first] = p.releases;
   const notes = [
-    today && first.date >= today && first.master < today && `Für ${esc(first.title)} müsste der Master schon am ${de(first.master)} beim Vertrieb sein. Leg den Start später, wenn das nicht klappt.`,
+    today && first.date >= today && first.master < today && `Für ${esc(first.title)} müsste der Master schon am ${de(first.master)} beim Vertrieb sein. Leg das erste Release später, wenn das nicht klappt.`,
     p.missing && `Dein Plan endet am ${de(p.releases.at(-1).date)}, danach ist noch Platz. Mit ${songsWord(p.missing)} mehr sind die 12 Monate voll.`,
     p.over && `${songsWord(p.over)} ${p.over === 1 ? 'passt' : 'passen'} bei mindestens vier Wochen Abstand nicht mehr in die 12 Monate. ${p.over === 1 ? 'Heb ihn' : 'Heb sie'} für das nächste Jahr auf oder fass Songs zu einer EP zusammen.`,
   ].filter(Boolean);

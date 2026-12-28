@@ -1,4 +1,4 @@
-import { makePlan, parseDay, iso, renderSummary, renderTimeline, renderRows, toCsv, toIcs, toContentIcs, addDays, short, RULES } from './releaseplan.mjs';
+import { makePlan, parseDay, iso, renderSummary, renderTimeline, renderRows, toCsv, toIcs, toContentIcs, addDays, short, suggestStart, RULES } from './releaseplan.mjs';
 import { CONTENT } from './contentplan.mjs';
 import { toAgentPrompt } from './agentprompt.mjs';
 
@@ -16,6 +16,7 @@ function draw() {
   const start = parseDay(form.elements.start.value);
   if (!start) return; // date is being typed
   plan = makePlan({ start, titles, ...Object.fromEntries(KINDS.map((k) => [k, form.elements[k].value])) });
+  $('rp-posting').textContent = short(addDays(plan.start, RULES.postFrom));
   $('rp-summary').innerHTML = renderSummary(plan, today);
   line.innerHTML = renderTimeline(plan);
   $('rp-rows').innerHTML = renderRows(plan);
@@ -28,23 +29,33 @@ function drawContent() {
   $('rp-first').textContent = first.title;
   document.querySelectorAll('[data-day]').forEach((el) => { el.textContent = short(addDays(first.date, Number(el.dataset.day))); });
 }
-const planQuery = () => new URLSearchParams([...KINDS.map((k) => [k, form.elements[k].value || '0']), ['start', form.elements.start.value]]);
+const planQuery = () => new URLSearchParams([...KINDS.map((k) => [k, form.elements[k].value || '0']), ['start', iso(plan.start)]]);
 const remember = () => history.replaceState(null, '', '#' + planQuery());
 
-// Numbers from the address, otherwise the example with eight weeks to prepare.
-form.elements.start.value = iso(addDays(today, RULES.prepare * 7));
+// Numbers from the address, otherwise the example with a Friday in eight weeks. The suggestion follows the songs until a date is chosen.
+let chosen = false;
+const suggest = () => {
+  const has = (k) => Number(form.elements[k].value) > 0;
+  if (!chosen) form.elements.start.value = iso(suggestStart(today, has('skizze') && !has('fertig') && !has('mix')));
+};
 const saved = new URLSearchParams(location.hash.slice(1));
 for (const k of KINDS) if (/^\d{1,2}$/.test(saved.get(k) ?? '')) form.elements[k].value = Math.min(30, saved.get(k));
-if (parseDay(saved.get('start'))) form.elements.start.value = saved.get('start');
+if (parseDay(saved.get('start'))) { chosen = true; form.elements.start.value = saved.get('start'); }
+suggest();
 draw();
+// Any other weekday becomes the next Friday, once the date is typed completely.
+const snap = () => { if (parseDay(form.elements.start.value)) form.elements.start.value = iso(plan.start); };
+snap();
+form.elements.start.addEventListener('blur', snap);
 
 form.addEventListener('submit', (e) => e.preventDefault());
-form.addEventListener('input', () => { draw(); remember(); });
+form.addEventListener('input', (e) => { if (e.target === form.elements.start) chosen = true; suggest(); draw(); remember(); });
 form.addEventListener('click', (e) => {
   const button = e.target.closest('[data-step]');
   if (!button) return;
   const input = button.parentNode.querySelector('input');
   input.value = Math.min(30, Math.max(0, (parseInt(input.value, 10) || 0) + Number(button.dataset.step)));
+  suggest();
   draw();
   remember();
 });

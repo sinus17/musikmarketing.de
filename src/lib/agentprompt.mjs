@@ -17,7 +17,7 @@ const KINDS = {
 };
 const QUESTIONS = [
   ['Song und Stand', [
-    'Stimmen Anzahl, Reihenfolge, Titel und Startdatum im Plan unten? Welche Songs sind wirklich fertig?',
+    'Stimmen Anzahl, Reihenfolge, Titel und erster Release-Termin im Plan unten? Welche Songs sind wirklich fertig?',
     'Worum geht es im ersten Song, und welche Zeile oder Stelle ist die stärkste? Ich kann dir den Songtext schicken.',
     'Welches Genre ist es, und welche zwei oder drei Artists hören Leute, denen meine Musik gefällt?',
   ]],
@@ -80,7 +80,7 @@ Stell danach bis zu drei eigene Fragen, wenn dir für gute Ideen noch etwas fehl
 ## Mein Plan aus dem Generator
 
 Quelle: ${url}
-Erstes Release ab: ${date(p.start)}. Master-Abgabe, Dreh und erste Posts liegen davor. ${p.releases.length === 1 ? '1 Release' : `${p.releases.length} Releases`} in 12 Monaten.${p.over ? ` Nicht untergebracht, weil der Abstand sonst zu klein wird: ${p.over}.` : ''}
+Erstes Release: ${date(p.start)}. Master-Abgabe, Dreh und erste Posts liegen davor. ${p.releases.length === 1 ? '1 Release' : `${p.releases.length} Releases`} in 12 Monaten.${p.over ? ` Nicht untergebracht, weil der Abstand sonst zu klein wird: ${p.over}.` : ''}
 Titel wie „Song 1“ sind Platzhalter. Frag mich nach den echten Namen.
 
 ${releases}
