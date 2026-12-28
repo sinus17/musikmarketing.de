@@ -12,7 +12,7 @@ const TEXT: Record<string, [string, string]> = {
   'linkfire-alternative-song-so': ['Linkfire', 'Alternative gesucht?'],
   'musik-marketing-tools-2026': ['Tool-|Stack', 'Für Independent Artists'],
   'musikmarketing-budget-roi': ['Was|kostet’s?', 'Budget und Aufteilung'],
-  'musikmarketing-strategie-5-schritt-plan': ['5|Schritte', 'Plan für deinen Release'],
+  'musikmarketing-strategie-5-schritt-plan': ['10|Tipps', 'Mit Plan für deinen Release'],
   'rokk-vs-spotify-streaming-strategien-2026': ['Rokk vs.|Spotify', 'Multi-Streaming'],
   'song-so-funktionen-kosten': ['song.so', 'Anzeige: eigenes Tool'],
   'spotify-algorithmus-2026': ['Spotify-|Algorithmus', 'Was du steuerst'],
