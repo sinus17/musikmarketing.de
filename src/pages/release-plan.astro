@@ -14,6 +14,15 @@ const first = plan.releases[0];
 const on = (day) => short(addDays(first.date, day));
 const WEEKDAYS = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 const weekday = (day) => WEEKDAYS[(day + 5 + 14) % 7];
+const kindClass = (kind) => 'k-' + kind.slice(0, 4).toLowerCase();
+const ICONS = {
+  Performance: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
+  Unterhaltung: '<circle cx="12" cy="12" r="9"/><path d="M7.5 13.5a4.8 4.8 0 0 0 9 0zM8.5 9h.01M15.5 9h.01"/>',
+  Relatable: '<path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.4 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
+  Persönlich: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
+  'Dein bestes': '<path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/>',
+};
+const icon = (kind) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[kind]}</svg>`;
 const fields = [
   { id: 'fertig', label: 'Fertige Songs', hint: 'gemastert, können raus' },
   { id: 'mix', label: 'Fast fertige Songs', hint: 'im Mix oder als Rough Mix' },
@@ -82,25 +91,47 @@ const fields = [
 
             <section class="rp-content" aria-labelledby="rp-content-title">
               <h2 id="rp-content-title">Content-Plan für dein erstes Release</h2>
-              <p>So können die {POST_DAYS} Posting-Tage für <strong id="rp-first">{first.title}</strong> aussehen: jeden Tag ein Video, und nie zweimal hintereinander dieselbe Art. Tausch aus, was nicht zu dir passt.</p>
-              {PHASES.map((phase, i) => (
-                <details class="rp-week" open={i < 2}>
-                  <summary><strong>{phase.name}</strong> <span><span data-day={phase.from}>{on(phase.from)}</span> bis <span data-day={phase.to}>{on(phase.to)}</span></span> <small>{phase.goal}</small></summary>
-                  <ol>
-                    {CONTENT.filter((c) => c.day >= phase.from && c.day <= phase.to).map((c) => (
-                      <li class={c.day === 0 ? 'is-release' : undefined}>
-                        <p class="rp-date"><b>{weekday(c.day)}</b> <span data-day={c.day}>{on(c.day)}</span></p>
-                        <p class={`rp-kind k-${c.kind.slice(0, 4).toLowerCase()}`}>{c.kind}</p>
-                        <p class="rp-idea"><strong>{c.link ? <a href={c.link} target="_blank" rel="noopener">{c.format}</a> : c.format}</strong>{c.day === 0 && <em>Release</em>}<br />{c.idea}</p>
-                      </li>
-                    ))}
-                  </ol>
-                </details>
-              ))}
+              <p>So können die {POST_DAYS} Posting-Tage für <strong id="rp-first">{first.title}</strong> aussehen: jeden Tag ein Video, und nie zweimal hintereinander dieselbe Art. Tipp auf einen Tag, dann siehst du die Idee und Beispielvideos. Tausch aus, was nicht zu dir passt.</p>
+              <ul class="rp-legend rp-kinds">{Object.keys(ICONS).slice(0, 4).map((k) => <li class={kindClass(k)}><Fragment set:html={icon(k)} />{k}</li>)}</ul>
+              <div class="rp-cal" id="rp-cal">
+                {['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map((d) => <span class="rp-wd" aria-hidden="true">{d}</span>)}
+                {PHASES.map((phase) => {
+                  const week = CONTENT.filter((c) => c.day >= phase.from && c.day <= phase.to);
+                  return (
+                    <Fragment>
+                      <p class="rp-weekhead"><strong>{phase.name}</strong> <span>{phase.goal}</span></p>
+                      {week.map((c) => (
+                        <button type="button" class={`rp-cell ${kindClass(c.kind)}${c.day === 0 ? ' is-release' : ''}`} aria-expanded={c.day === 0 ? 'true' : 'false'} aria-controls={`rp-d${c.day}`}>
+                          <span class="rp-num"><span data-day={c.day}>{on(c.day)}</span>{c.day === 0 && <b>Release</b>}</span>
+                          <span class="rp-tile"><Fragment set:html={icon(c.kind)} /><span class="rp-hook">{c.hook}</span></span>
+                          <span class="rp-format">{c.format}</span>
+                        </button>
+                      ))}
+                      {week.length < 7 && <p class="rp-free">Posting-Pause: Zeit, um Videos für den nächsten Song zu drehen.</p>}
+                      {week.map((c) => (
+                        <div class="rp-detail" id={`rp-d${c.day}`} hidden={c.day !== 0}>
+                          <div class={`rp-phone ${kindClass(c.kind)}`} aria-hidden="true"><Fragment set:html={icon(c.kind)} /><span class="rp-hook">{c.hook}</span></div>
+                          <div>
+                            <p class="rp-when">{weekday(c.day)}, <span data-day={c.day}>{on(c.day)}</span> <span class={`rp-kind ${kindClass(c.kind)}`}>{c.kind}</span></p>
+                            <p class="rp-what">{c.format}</p>
+                            <p class="rp-idea">{c.idea}</p>
+                            <p class="rp-say"><strong>Text im Bild:</strong> „{c.hook}“</p>
+                            <p class="rp-ex"><strong>{c.link ? 'Beispiele' : c.examples.length ? 'Ähnliche Videos' : 'Zum Nachsehen'}</strong></p>
+                            <ul class="rp-ex">
+                              {c.examples.map((v) => <li><a href={v.link} target="_blank" rel="noopener">{v.text}</a></li>)}
+                              <li><a href={c.link || c.more.link} target="_blank" rel="noopener">{c.link ? 'Anleitung zum Format' : c.more.text}</a></li>
+                            </ul>
+                          </div>
+                        </div>
+                      ))}
+                    </Fragment>
+                  );
+                })}
+              </div>
               <div class="rp-actions">
                 <button type="button" class="button" data-export="content">Videos in den Kalender (.ics)</button>
               </div>
-              <p class="rp-hint">Die Formate stammen aus den <a href={LIBRARY} target="_blank" rel="noopener">kostenlosen Content-Ideen von SwipeUp</a>. SwipeUp gehört mir (Philipp Lützenburger). Die verlinkten Namen führen zu Beispielvideos anderer Artists. Die Verteilung auf die Tage ist unser Vorschlag.</p>
+              <p class="rp-hint">Die Formate stammen aus den <a href={LIBRARY} target="_blank" rel="noopener">kostenlosen Content-Ideen von SwipeUp</a>. SwipeUp gehört mir (Philipp Lützenburger). Die Beispiele sind Videos anderer Artists in der Library von SwipeUp. Die Texte im Bild sind Vorschläge, ersetz sie durch deine Geschichte. Die Verteilung auf die Tage ist unser Vorschlag.</p>
             </section>
           </div>
         </section>

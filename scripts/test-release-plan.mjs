@@ -33,6 +33,8 @@ must(toCsv(p).trim().split('\r\n').length === 5, 'csv rows');
 must(CONTENT.length === POST_DAYS && CONTENT.every((c, i) => c.day === RULES.postFrom + i), 'content plan does not cover every posting day once');
 must(CONTENT.every((c, i) => !i || c.kind !== CONTENT[i - 1].kind), 'same kind of video on two days in a row');
 must(new Set(CONTENT.map((c) => c.idea)).size === CONTENT.length, 'content idea used twice');
+must(CONTENT.every((c) => c.day === RULES.postTo || c.examples.length === 2), 'format without two examples');
+must(new Set(CONTENT.map((c) => c.hook)).size === CONTENT.length, 'words on screen used twice');
 must(CONTENT.every((c) => PHASES.filter((w) => c.day >= w.from && c.day <= w.to).length === 1), 'content day in no week or in two');
 const videos = toContentIcs(p, CONTENT);
 must((videos.match(/BEGIN:VEVENT/g) ?? []).length === POST_DAYS && videos.split('\r\n').every((l) => new TextEncoder().encode(l).length <= 75), 'content calendar');

@@ -87,5 +87,15 @@ document.querySelectorAll('[data-export]').forEach((button) => button.addEventLi
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }));
 
-// Closed weeks would be missing on paper.
-addEventListener('beforeprint', () => document.querySelectorAll('.rp-week').forEach((week) => { week.open = true; }));
+// One day of the content calendar is open at a time, its details appear below the week.
+$('rp-cal').addEventListener('click', (e) => {
+  const cell = e.target.closest('.rp-cell');
+  if (!cell) return;
+  const open = cell.getAttribute('aria-expanded') !== 'true';
+  $('rp-cal').querySelectorAll('.rp-cell').forEach((c) => {
+    const on = c === cell && open;
+    c.setAttribute('aria-expanded', on);
+    $(c.getAttribute('aria-controls')).hidden = !on;
+  });
+  if (open) $(cell.getAttribute('aria-controls')).scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+});
