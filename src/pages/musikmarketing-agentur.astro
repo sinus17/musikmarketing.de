@@ -4,8 +4,8 @@ import body from '../content/pages/agentur.html?raw';
 import { agency, AUTHOR, AUTHOR_PATH, abs, breadcrumbs, formatDate, publisher, person, videoObjects, REVISED } from '../lib/site';
 
 const path = '/musikmarketing-agentur/';
-const title = 'Musikmarketing-Agentur: Aufgaben, Kosten und Auswahl';
-const description = 'Was eine Musikmarketing-Agentur macht, ab wann sie sich lohnt und was sie kostet. Mit Beispielrechnung von SwipeUp, unserer eigenen Agentur.';
+const title = 'Musikmarketing-Agentur für Artists, Labels und Touren';
+const description = 'Unsere Musikmarketing-Agentur SwipeUp: Content-Strategie und Anzeigen für Releases und Touren, ab 500 € netto. Mit Preisen, Ablauf und Voraussetzungen.';
 const revised = REVISED.agency;
 const service = {
   '@type': 'Service', name: 'Release-Kampagne', serviceType: 'Musikmarketing', provider: { '@id': agency['@id'] }, areaServed: ['DE', 'AT', 'CH'], url: abs(path),
@@ -24,7 +24,7 @@ const webPage = {
 >
   <div class="page article-page">
     <article class="container narrow">
-      <h1>Musikmarketing-Agentur: Wann sie sich lohnt und was sie kostet</h1>
+      <h1>{title}</h1>
       <div class="meta"><span>Aktualisiert am {formatDate(revised)}</span><span>•</span><a href={AUTHOR_PATH} rel="author">{AUTHOR}</a><span>•</span><a href="/methodik/">Transparenzhinweis</a></div>
       <div class="article-body" set:html={body} />
     </article>
