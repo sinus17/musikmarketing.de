@@ -242,7 +242,7 @@ a.yt::after { width: 72px; height: 72px; padding-left: 5px; border: var(--line);
 .rp-months { position: relative; height: 34px; border-bottom: var(--line); background: var(--ground); }
 .rp-months span { position: absolute; top: 0; bottom: 0; border-left: 1px solid #b5b5b0; font-size: .8rem; line-height: 32px; }
 .rp-months span:first-child { border-left: 0; }
-.rp-months b { position: sticky; left: 0; padding-left: 5px; }
+.rp-months b { position: sticky; left: 0; padding-left: 5px; white-space: nowrap; }
 .rp-weeks { display: none; position: relative; height: 24px; border-bottom: 1px solid #b5b5b0; }
 .rp-weeks span { position: absolute; top: 0; bottom: 0; padding-left: 4px; border-left: 1px solid #b5b5b0; color: var(--soft); font-size: .75rem; line-height: 23px; }
 [data-zoom="12"] .rp-weeks { display: block; }

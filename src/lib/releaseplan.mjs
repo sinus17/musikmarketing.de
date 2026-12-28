@@ -88,7 +88,7 @@ export function renderTimeline(p) {
     const next = addDays(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1)), -1);
     const to = next > p.end ? p.end : next;
     // A few leftover days at either end are too narrow for a name.
-    months.push(`<span style="${pos(from)};${width(from, to)}">${day(to) - day(from) > 13 ? `<b>${MONTHS[d.getUTCMonth()]}</b>` : ''}</span>`);
+    months.push(`<span style="${pos(from)};${width(from, to)}">${day(to) - day(from) > 22 ? `<b>${MONTHS[d.getUTCMonth()]}</b>` : ''}</span>`);
   }
   const weeks = [];
   for (let d = addDays(p.from, (8 - p.from.getUTCDay()) % 7); d <= p.end; d = addDays(d, 7)) weeks.push(`<span style="${pos(d)}">${short(d)}</span>`);
