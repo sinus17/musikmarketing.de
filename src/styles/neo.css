@@ -261,6 +261,28 @@ a.yt::after { width: 72px; height: 72px; padding-left: 5px; border: var(--line);
 .rp-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0 16px; }
 .rp-actions .button { font-size: 1rem; font-weight: 700; cursor: pointer; }
 .rp-hint { color: var(--soft); font-size: .95rem; }
+.rp-content { margin-top: 56px; }
+.rp-content > p { max-width: 852px; }
+.rp-week { margin: 0 0 14px; border: var(--line); border-radius: var(--radius); background: #fff; overflow: hidden; }
+.rp-week summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; position: relative; padding: 14px 52px 14px 18px; background: var(--yellow); cursor: pointer; list-style: none; }
+.rp-week summary::-webkit-details-marker { display: none; }
+.rp-week summary::after { content: "+"; position: absolute; top: 15px; right: 18px; font-size: 1.5rem; font-weight: 700; line-height: 1; }
+.rp-week[open] summary::after { content: "\2212"; }
+.rp-week summary:focus-visible { outline: 3px solid var(--ink); outline-offset: -6px; }
+.rp-week summary small { color: var(--ink); }
+.article-body .rp-week ol { margin: 0; padding: 0; list-style: none; }
+.article-body .rp-week li { display: grid; grid-template-columns: 96px 128px 1fr; gap: 4px 16px; align-items: start; margin: 0; padding: 14px 18px; border-top: 1px solid var(--ink); }
+.article-body .rp-week li p { margin: 0; line-height: 1.5; }
+.rp-date { font-variant-numeric: tabular-nums; }
+.rp-date b { display: inline-block; width: 1.7em; }
+.article-body .rp-week li .rp-kind { justify-self: start; padding: 1px 10px; border: 1.5px solid var(--ink); border-radius: 999px; background: #fff; font-size: .85rem; font-weight: 700; }
+.article-body .rp-week li .k-perf { background: var(--yellow); }
+.article-body .rp-week li .k-unte { background: var(--pink); }
+.article-body .rp-week li .k-rela { background: #a8e6cf; }
+.article-body .rp-week li .k-pers { background: #b9d4ff; }
+.article-body .rp-week li.is-release { background: #fff6cc; }
+.rp-idea em { margin-left: 10px; padding: 1px 8px; border-radius: 4px; background: var(--ink); color: #fff; font-size: .8rem; font-style: normal; font-weight: 700; }
+@media (max-width: 600px) { .article-body .rp-week li { grid-template-columns: 1fr auto; padding: 14px; } .rp-idea { grid-column: 1 / -1; } .rp-week summary small { flex-basis: 100%; } }
 @media (max-width: 600px) { .rp-form { padding: 18px; } .rp-months span { font-size: .65rem; } .rp-months b { padding-left: 2px; } .rp-actions .button { width: 100%; } .rp-zoom span { padding: 0 12px; } }
 @media print {
   @page { size: A4 landscape; margin: 12mm; }
@@ -278,7 +300,12 @@ a.yt::after { width: 72px; height: 72px; padding-left: 5px; border: var(--line);
   .rp .rp-bars .rp-ads { top: 13px; }
   .rp .rp-bars .rp-day { height: 28px; }
   .rp-scroll { break-inside: avoid; }
-  .rp :is(.rp-line, .rp-legend, table) { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .rp .rp-content { margin: 0; break-before: page; }
+  .rp .rp-week { border-radius: 0; }
+  .rp .rp-week summary { padding: 6px 10px; break-after: avoid; }
+  .rp .rp-week summary::after { display: none; }
+  .rp .rp-week li { padding: 5px 10px; font-size: .85rem; break-inside: avoid; }
+  .rp :is(.rp-line, .rp-legend, .rp-week, table) { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .rp :is(tr, .rp-row) { break-inside: avoid; }
   .rp-result td input { border: 0; padding: 0; height: auto; background: none; }
   .rp-result :is(td, th) { padding: 4px 8px; font-size: .85rem; line-height: 1.35; }

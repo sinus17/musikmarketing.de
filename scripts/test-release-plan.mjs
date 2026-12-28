@@ -1,5 +1,6 @@
 // Runs the release plan generator through every mix of songs and checks Philipp's rules.
-import { makePlan, addDays, parseDay, iso, toIcs, toCsv, renderTimeline, renderRows, RULES } from '../src/lib/releaseplan.mjs';
+import { CONTENT, PHASES } from '../src/lib/contentplan.mjs';
+import { makePlan, addDays, parseDay, iso, toIcs, toContentIcs, POST_DAYS, toCsv, renderTimeline, renderRows, RULES } from '../src/lib/releaseplan.mjs';
 const bad = new Set();
 const must = (ok, msg) => { if (!ok) bad.add(msg); };
 let n = 0;
@@ -27,6 +28,12 @@ must(!/<img/.test(renderTimeline(p) + renderRows(p)), 'title is not escaped');
 must(toIcs(p).split('\r\n').every((l) => new TextEncoder().encode(l).length <= 75), 'calendar line too long');
 must((toIcs(p).match(/BEGIN:VEVENT/g) ?? []).length === 16, 'calendar events');
 must(toCsv(p).trim().split('\r\n').length === 5, 'csv rows');
+must(CONTENT.length === POST_DAYS && CONTENT.every((c, i) => c.day === RULES.postFrom + i), 'content plan does not cover every posting day once');
+must(CONTENT.every((c, i) => !i || c.kind !== CONTENT[i - 1].kind), 'same kind of video on two days in a row');
+must(new Set(CONTENT.map((c) => c.idea)).size === CONTENT.length, 'content idea used twice');
+must(CONTENT.every((c) => PHASES.filter((w) => c.day >= w.from && c.day <= w.to).length === 1), 'content day in no week or in two');
+const videos = toContentIcs(p, CONTENT);
+must((videos.match(/BEGIN:VEVENT/g) ?? []).length === POST_DAYS && videos.split('\r\n').every((l) => new TextEncoder().encode(l).length <= 75), 'content calendar');
 must(!parseDay('2027-02-30') && !parseDay(''), 'invalid date accepted');
 console.log(bad.size ? `FAIL release plan (${bad.size})\n     ${[...bad].slice(0, 8).join('\n     ')}` : `ok   release plan rules hold for ${n} inputs`);
 process.exit(bad.size ? 1 : 0);
