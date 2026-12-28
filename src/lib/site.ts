@@ -108,12 +108,13 @@ export const publisher = { '@type': 'Organization', '@id': organization['@id'], 
 
 /** The agency behind the site, same facts as on /ueber-philipp-luetzenburger/. */
 export const agency = {
-  '@type': 'Organization',
+  '@type': 'ProfessionalService',
   '@id': 'https://swipeup-marketing.com/#organization',
   name: 'SwipeUp Marketing',
   url: 'https://swipeup-marketing.com/',
   description: 'Agentur für Musikmarketing aus Rosenheim für Artists, Labels und Touren',
-  address: { '@type': 'PostalAddress', addressLocality: 'Rosenheim', addressCountry: 'DE' },
+  telephone: '+49-8031-4000881',
+  address: { '@type': 'PostalAddress', streetAddress: 'Äußere Münchener Straße 78', postalCode: '83026', addressLocality: 'Rosenheim', addressCountry: 'DE' },
   founder: { '@id': `${SITE}/ueber-philipp-luetzenburger/#person` },
 };
 
@@ -150,5 +151,5 @@ export const breadcrumbs = (...items: [string, string][]) => ({
 // Last real change of pages without front matter. Shown on the page, in the structured data and in the sitemap.
 export const REVISED = {
   home: new Date('2026-12-23T12:00:00Z'),
-  agency: new Date('2026-12-27T12:00:00Z'),
+  agency: new Date('2026-12-28T12:00:00Z'),
 };
