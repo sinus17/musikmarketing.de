@@ -18,7 +18,7 @@ export const parseDay = (s) => {
 };
 export const iso = (d) => d.toISOString().slice(0, 10);
 const de = (d) => iso(d).split('-').reverse().join('.');
-const short = (d) => de(d).slice(0, 6);
+export const short = (d) => de(d).slice(0, 6);
 const count = (n) => Math.min(30, Math.max(0, Math.floor(Number(n)) || 0));
 
 /** Spread the songs over 12 months: finished ones first, every gap between 4 and 8 weeks. */
@@ -107,15 +107,22 @@ const fold = (line) => {
   }
   return out.join('\r\n');
 };
-export function toIcs(p, now = new Date()) {
+/** @param {[string, Date, Date, string, string?][]} entries id, first day, last day, title, note */
+function calendar(entries, now) {
   const text = (s) => s.replace(/\\/g, '\\\\').replace(/([;,])/g, '\\$1').replace(/\s+/g, ' ');
   const plain = (d) => iso(d).replaceAll('-', '');
   const stamp = now.toISOString().replace(/[-:]|\.\d+/g, '');
-  const events = p.releases.flatMap((r, i) => [
-    ['master', r.master, r.master, `Master beim Vertrieb: ${r.title}`],
-    ['posten', r.postFrom, r.postTo, `Täglich posten: ${r.title}`],
-    ['release', r.date, r.date, `Release: ${r.title}`],
-    ['ads', r.date, r.adsTo, `Ads laufen: ${r.title}`],
-  ].map(([id, from, to, title]) => ['BEGIN:VEVENT', `UID:${plain(p.start)}-${i + 1}-${id}@musikmarketing.de`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${plain(from)}`, `DTEND;VALUE=DATE:${plain(addDays(to, 1))}`, `SUMMARY:${text(title)}`, 'TRANSP:TRANSPARENT', 'END:VEVENT']));
+  const events = entries.map(([id, from, to, title, note]) => ['BEGIN:VEVENT', `UID:${id}@musikmarketing.de`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${plain(from)}`, `DTEND;VALUE=DATE:${plain(addDays(to, 1))}`, `SUMMARY:${text(title)}`, ...(note ? [`DESCRIPTION:${text(note)}`] : []), 'TRANSP:TRANSPARENT', 'END:VEVENT']);
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//musikmarketing.de//Release-Plan//DE', 'CALSCALE:GREGORIAN', ...events.flat(), 'END:VCALENDAR'].map(fold).join('\r\n') + '\r\n';
 }
+export const toIcs = (p, now = new Date()) => calendar(p.releases.flatMap((r, i) => [
+  ['master', r.master, r.master, `Master beim Vertrieb: ${r.title}`],
+  ['posten', r.postFrom, r.postTo, `Täglich posten: ${r.title}`],
+  ['release', r.date, r.date, `Release: ${r.title}`],
+  ['ads', r.date, r.adsTo, `Ads laufen: ${r.title}`],
+].map(([id, ...rest]) => [`${iso(p.start).replaceAll('-', '')}-${i + 1}-${id}`, ...rest])), now);
+/** One calendar entry for each video of the first release. */
+export const toContentIcs = (p, content, now = new Date()) => calendar(content.map((c) => {
+  const date = addDays(p.releases[0].date, c.day);
+  return [`${iso(p.start).replaceAll('-', '')}-video-${c.day - RULES.postFrom + 1}`, date, date, `Video: ${c.format} (${p.releases[0].title})`, c.idea];
+}), now);

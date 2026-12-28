@@ -1,7 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import { breadcrumbs, publisher, formatDate, abs, REVISED, AUTHOR, AUTHOR_PATH } from '../lib/site';
-import { makePlan, parseDay, renderSummary, renderTimeline, renderRows, POST_DAYS } from '../lib/releaseplan.mjs';
+import { makePlan, parseDay, renderSummary, renderTimeline, renderRows, addDays, short, POST_DAYS } from '../lib/releaseplan.mjs';
+import { CONTENT, PHASES, LIBRARY } from '../lib/contentplan.mjs';
 const path = '/release-plan/';
 const description = 'Trag ein, wie viele Songs fertig, fast fertig oder geplant sind. Der Generator macht daraus deinen Release-Plan für 12 Monate, kostenlos, ohne Anmeldung.';
 // Example shown until the browser has calculated the visitor's own plan.
@@ -9,6 +10,10 @@ const example = { fertig: 3, mix: 2, skizze: 5 };
 const start = '2027-01-04';
 const plan = makePlan({ start: parseDay(start), ...example });
 const counts = [6, 7, 8, 9, 10, 11].map((n) => ({ n, gaps: makePlan({ start: parseDay(start), fertig: n }).gaps }));
+const first = plan.releases[0];
+const on = (day) => short(addDays(first.date, day));
+const WEEKDAYS = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+const weekday = (day) => WEEKDAYS[(day + 5 + 14) % 7];
 const fields = [
   { id: 'fertig', label: 'Fertige Songs', hint: 'gemastert, können raus' },
   { id: 'mix', label: 'Fast fertige Songs', hint: 'im Mix oder als Rough Mix' },
@@ -74,6 +79,29 @@ const fields = [
               <button type="button" class="button" data-export="print">Drucken oder als PDF</button>
             </div>
             <p class="rp-hint">Die Songtitel kannst du in der Tabelle überschreiben. Ist die Zeitleiste vergrößert, springst du mit einem Tipp auf den Songnamen zu seinen Terminen. Deine Eingaben bleiben in deinem Browser. Anzahl und Startdatum stehen in der Adresszeile: Speicherst du die Seite als Lesezeichen, ist der Plan wieder da, die Titel musst du neu eintragen.</p>
+
+            <section class="rp-content" aria-labelledby="rp-content-title">
+              <h2 id="rp-content-title">Content-Plan für dein erstes Release</h2>
+              <p>So können die {POST_DAYS} Posting-Tage für <strong id="rp-first">{first.title}</strong> aussehen: jeden Tag ein Video, und nie zweimal hintereinander dieselbe Art. Tausch aus, was nicht zu dir passt.</p>
+              {PHASES.map((phase, i) => (
+                <details class="rp-week" open={i < 2}>
+                  <summary><strong>{phase.name}</strong> <span><span data-day={phase.from}>{on(phase.from)}</span> bis <span data-day={phase.to}>{on(phase.to)}</span></span> <small>{phase.goal}</small></summary>
+                  <ol>
+                    {CONTENT.filter((c) => c.day >= phase.from && c.day <= phase.to).map((c) => (
+                      <li class={c.day === 0 ? 'is-release' : undefined}>
+                        <p class="rp-date"><b>{weekday(c.day)}</b> <span data-day={c.day}>{on(c.day)}</span></p>
+                        <p class={`rp-kind k-${c.kind.slice(0, 4).toLowerCase()}`}>{c.kind}</p>
+                        <p class="rp-idea"><strong>{c.link ? <a href={c.link} target="_blank" rel="noopener">{c.format}</a> : c.format}</strong>{c.day === 0 && <em>Release</em>}<br />{c.idea}</p>
+                      </li>
+                    ))}
+                  </ol>
+                </details>
+              ))}
+              <div class="rp-actions">
+                <button type="button" class="button" data-export="content">Videos in den Kalender (.ics)</button>
+              </div>
+              <p class="rp-hint">Die Formate stammen aus den <a href={LIBRARY} target="_blank" rel="noopener">kostenlosen Content-Ideen von SwipeUp</a>. SwipeUp gehört mir (Philipp Lützenburger). Die verlinkten Namen führen zu Beispielvideos anderer Artists. Die Verteilung auf die Tage ist unser Vorschlag.</p>
+            </section>
           </div>
         </section>
 
@@ -100,7 +128,7 @@ const fields = [
 
           <h2>Was machst du in jeder Phase?</h2>
           <h3>Vor dem Release</h3>
-          <p>Dreh die Videos, bevor du zu posten beginnst. Was hineingehört, steht unter <a href="/content-fuer-musiker/">Content für Musiker</a>. Damit andere deinen Song in ihren Videos nutzen können, muss er rechtzeitig in die <a href="/blog/eigene-musik-auf-instagram-und-tiktok-hochladen/">Musikbibliothek von Instagram und TikTok</a>.</p>
+          <p>Dreh die Videos, bevor du zu posten beginnst. Nur Videos, die auf Reaktionen eingehen, entstehen erst nach dem Release. Was in gute Videos gehört, steht unter <a href="/content-fuer-musiker/">Content für Musiker</a>. Damit andere deinen Song in ihren Videos nutzen können, muss er rechtzeitig in die <a href="/blog/eigene-musik-auf-instagram-und-tiktok-hochladen/">Musikbibliothek von Instagram und TikTok</a>.</p>
           <h3>Ab dem Release-Freitag</h3>
           <p>Jetzt kommen die Anzeigen dazu. Wie du sie aufsetzt und wann du eine Kampagne stoppst, erklärt die <a href="/blog/die-beste-meta-ads-strategie-fuer-spotify-musik-ads-2026/">Anleitung zur Spotify-Kampagne</a>. Stimmen die Werte, läuft sie bis etwa Tag 30 (<a href="https://www.youtube.com/watch?v=Qwb08LqxoRI&t=517s" target="_blank" rel="noopener noreferrer">Video, 8:37</a>). Stimmen sie nicht, hör früher auf.</p>
           <h3>Zwischen zwei Songs</h3>

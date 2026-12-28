@@ -1,4 +1,5 @@
-import { makePlan, parseDay, iso, renderSummary, renderTimeline, renderRows, toCsv, toIcs } from './releaseplan.mjs';
+import { makePlan, parseDay, iso, renderSummary, renderTimeline, renderRows, toCsv, toIcs, toContentIcs, addDays, short } from './releaseplan.mjs';
+import { CONTENT } from './contentplan.mjs';
 
 const $ = (id) => document.getElementById(id);
 const form = $('rp-form');
@@ -16,6 +17,13 @@ function draw() {
   line.innerHTML = renderTimeline(plan);
   $('rp-rows').innerHTML = renderRows(plan);
   $('rp-output').hidden = !plan.releases.length;
+  if (plan.releases.length) drawContent();
+}
+/** The ideas stay the same, only title and dates follow the first release. */
+function drawContent() {
+  const [first] = plan.releases;
+  $('rp-first').textContent = first.title;
+  document.querySelectorAll('[data-day]').forEach((el) => { el.textContent = short(addDays(first.date, Number(el.dataset.day))); });
 }
 const remember = () => history.replaceState(null, '', '#' + new URLSearchParams([...KINDS.map((k) => [k, form.elements[k].value || '0']), ['start', form.elements.start.value]]));
 
@@ -44,6 +52,7 @@ $('rp-rows').addEventListener('input', (e) => {
   titles[i] = e.target.value;
   plan.releases[i].title = e.target.value.trim() || `Song ${Number(i) + 1}`;
   line.querySelector(`[data-name="${i}"]`).textContent = plan.releases[i].title;
+  if (i === '0') drawContent();
 });
 
 // A song's name brings its bars into view when the timeline is zoomed.
@@ -63,12 +72,19 @@ document.querySelectorAll('[name="rp-zoom"]').forEach((radio) => radio.addEventL
 document.querySelectorAll('[data-export]').forEach((button) => button.addEventListener('click', () => {
   const kind = button.dataset.export;
   if (kind === 'print') return window.print();
-  const file = kind === 'ics' ? [toIcs(plan), 'text/calendar'] : [toCsv(plan), 'text/csv'];
+  const [name, ext, type, text] = {
+    ics: ['release-plan', 'ics', 'text/calendar', toIcs],
+    csv: ['release-plan', 'csv', 'text/csv', toCsv],
+    content: ['content-plan', 'ics', 'text/calendar', (p) => toContentIcs(p, CONTENT)],
+  }[kind];
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([file[0]], { type: `${file[1]};charset=utf-8` }));
-  a.download = `release-plan-${iso(plan.start)}.${kind}`;
+  a.href = URL.createObjectURL(new Blob([text(plan)], { type: `${type};charset=utf-8` }));
+  a.download = `${name}-${iso(plan.start)}.${ext}`;
   document.body.append(a);
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }));
+
+// Closed weeks would be missing on paper.
+addEventListener('beforeprint', () => document.querySelectorAll('.rp-week').forEach((week) => { week.open = true; }));
