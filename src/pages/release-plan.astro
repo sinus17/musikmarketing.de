@@ -134,7 +134,11 @@ const fields = [
               </div>
               <div class="rp-actions">
                 <button type="button" class="button" data-export="content">Videos in den Kalender (.ics)</button>
+                <button type="button" class="button rp-ai" id="rp-copy">Prompt für KI-Agent kopieren</button>
               </div>
+              <p class="rp-copied" id="rp-copied" role="status"></p>
+              <p class="rp-hint">Mit dem Prompt baut dir ein KI-Agent wie Claude, ChatGPT oder Gemini deinen eigenen Plan. Er enthält deine Songs und Termine, die Regeln und den Beispielkalender. Der Agent stellt dir zuerst Fragen zu Song, Publikum, Zeit und Budget. Was du dort eingibst, geht an den Anbieter, den du nutzt.</p>
+              <details class="rp-prompt" id="rp-prompt"><summary>Prompt ansehen</summary><textarea readonly rows="16" aria-label="Prompt für KI-Agent"></textarea></details>
               <p class="rp-hint">Die Formate stammen aus den <a href={LIBRARY} target="_blank" rel="noopener">kostenlosen Content-Ideen von SwipeUp</a>. SwipeUp gehört mir (Philipp Lützenburger). Die Beispielvideos sind in der Library von SwipeUp gesammelt, die Rechte liegen bei den genannten Accounts. Ein Klick öffnet das Video dort. Die Verteilung auf die Tage ist unser Vorschlag.</p>
             </section>
           </div>

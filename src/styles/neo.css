@@ -260,6 +260,11 @@ a.yt::after { width: 72px; height: 72px; padding-left: 5px; border: var(--line);
 .rp-result td input { width: 100%; min-width: 150px; height: 44px; padding: 0 10px; border: 1.5px solid var(--ink); border-radius: 6px; background: #fff; color: var(--ink); font-size: 1rem; font-weight: 600; }
 .rp-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0 16px; }
 .rp-actions .button { font-size: 1rem; font-weight: 700; cursor: pointer; }
+.article-body .rp-copied { margin: 0 0 8px; font-weight: 700; }
+.article-body .rp-copied:empty { margin: 0; }
+.rp-prompt { margin: 0 0 20px; }
+.rp-prompt summary { font-weight: 700; cursor: pointer; }
+.rp-prompt textarea { display: block; width: 100%; margin-top: 10px; padding: 14px; border: var(--line); border-radius: var(--radius); background: #fff; color: var(--ink); font: .85rem/1.5 ui-monospace, Menlo, monospace; resize: vertical; }
 .rp-hint { color: var(--soft); font-size: .95rem; }
 .rp-content { margin-top: 56px; }
 .rp-content > p { max-width: 852px; }
@@ -319,7 +324,7 @@ a.yt::after { width: 72px; height: 72px; padding-left: 5px; border: var(--line);
 @media print {
   @page { size: A4 landscape; margin: 12mm; }
   :is(.site-header, .site-footer, .consent) { display: none; }
-  .rp :is(.meta, .rp-lead, .rp-form, .rp-text, .rp-actions, .rp-hint, .rp-zoom) { display: none; }
+  .rp :is(.meta, .rp-lead, .rp-form, .rp-text, .rp-actions, .rp-hint, .rp-copied, .rp-prompt, .rp-zoom) { display: none; }
   .rp { padding: 0; }
   .rp h1 { display: none; }
   .rp .article-body h2 { margin-top: 0; }

@@ -1,5 +1,6 @@
 import { makePlan, parseDay, iso, renderSummary, renderTimeline, renderRows, toCsv, toIcs, toContentIcs, addDays, short, RULES } from './releaseplan.mjs';
 import { CONTENT } from './contentplan.mjs';
+import { toAgentPrompt } from './agentprompt.mjs';
 
 const $ = (id) => document.getElementById(id);
 const form = $('rp-form');
@@ -27,7 +28,8 @@ function drawContent() {
   $('rp-first').textContent = first.title;
   document.querySelectorAll('[data-day]').forEach((el) => { el.textContent = short(addDays(first.date, Number(el.dataset.day))); });
 }
-const remember = () => history.replaceState(null, '', '#' + new URLSearchParams([...KINDS.map((k) => [k, form.elements[k].value || '0']), ['start', form.elements.start.value]]));
+const planQuery = () => new URLSearchParams([...KINDS.map((k) => [k, form.elements[k].value || '0']), ['start', form.elements.start.value]]);
+const remember = () => history.replaceState(null, '', '#' + planQuery());
 
 // Numbers from the address, otherwise the example with eight weeks to prepare.
 form.elements.start.value = iso(addDays(today, RULES.prepare * 7));
@@ -86,6 +88,28 @@ document.querySelectorAll('[data-export]').forEach((button) => button.addEventLi
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }));
+
+// The prompt is built from the plan as it is right now.
+const promptBox = $('rp-prompt');
+const promptText = promptBox.querySelector('textarea');
+const fillPrompt = () => (promptText.value = toAgentPrompt(plan, today, `${location.origin}${location.pathname}#${planQuery()}`));
+promptBox.addEventListener('toggle', () => { if (promptBox.open) fillPrompt(); });
+const refreshPrompt = () => { $('rp-copied').textContent = ''; if (promptBox.open && plan.releases.length) fillPrompt(); };
+form.addEventListener('input', refreshPrompt);
+form.addEventListener('click', refreshPrompt);
+$('rp-rows').addEventListener('input', refreshPrompt);
+$('rp-copy').addEventListener('click', async () => {
+  const text = fillPrompt();
+  try {
+    await navigator.clipboard.writeText(text);
+    $('rp-copied').textContent = 'Kopiert. Füg den Prompt jetzt in einen neuen Chat ein.';
+  } catch {
+    promptBox.open = true;
+    promptText.focus();
+    promptText.select();
+    $('rp-copied').textContent = 'Dein Browser erlaubt das Kopieren nicht. Der Prompt ist unten markiert, kopier ihn von Hand.';
+  }
+});
 
 // One day of the content calendar is open at a time, its details appear below the week.
 $('rp-cal').addEventListener('click', (e) => {
