@@ -7,9 +7,9 @@ const path = '/release-plan/';
 const description = 'Trag ein, wie viele Songs fertig, fast fertig oder geplant sind. Der Generator macht daraus deinen Release-Plan für 12 Monate, kostenlos, ohne Anmeldung.';
 // Example shown until the browser has calculated the visitor's own plan.
 const example = { fertig: 3, mix: 2, skizze: 5 };
-const start = '2027-01-04';
+const start = '2027-02-22';
 const plan = makePlan({ start: parseDay(start), ...example });
-const counts = [6, 7, 8, 9, 10, 11].map((n) => ({ n, gaps: makePlan({ start: parseDay(start), fertig: n }).gaps }));
+const counts = [7, 8, 9, 10, 11, 12].map((n) => ({ n, gaps: makePlan({ start: parseDay(start), fertig: n }).gaps }));
 const first = plan.releases[0];
 const on = (day) => short(addDays(first.date, day));
 const WEEKDAYS = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
@@ -48,7 +48,7 @@ const fields = [
             </div>
           ))}
           <div class="rp-field">
-            <label for="rp-start">Plan beginnt am <small>meistens heute</small></label>
+            <label for="rp-start">Plan beginnt am <small>in 8 Wochen (genug Zeit, um alles vorzubereiten)</small></label>
             <input id="rp-start" name="start" type="date" value={start} required />
           </div>
         </form>
@@ -109,15 +109,15 @@ const fields = [
           <h2>So rechnet der Generator</h2>
           <ul>
             <li><strong>Reihenfolge:</strong> erst die fertigen Songs, dann die fast fertigen, dann die geplanten. So gewinnst du Zeit für alles, was noch nicht steht.</li>
-            <li><strong>Erstes Release:</strong> frühestens 6 Wochen nach dem Start, wenn ein Song gemastert ist. Mit einem fast fertigen Song sind es 8 Wochen, mit einer Skizze 14. Das sind Planwerte, mit denen wir rechnen. Dein Studio kann schneller oder langsamer sein.</li>
+            <li><strong>Erstes Release:</strong> am ersten Freitag ab dem Startdatum. Vorgeschlagen ist ein Start in 8 Wochen. Bis dahin sind Mix, Master und die ersten Videos fertig. Hast du nur Skizzen, kommt der erste Song 6 Wochen später. Das sind Planwerte, dein Studio kann schneller oder langsamer sein.</li>
             <li><strong>Abstand:</strong> mindestens 4, höchstens 8 Wochen, immer an einem Freitag.</li>
-            <li><strong>Master beim Vertrieb:</strong> 4 Wochen vor dem Release. Dann reicht die Zeit für die Lieferung und den <a href="/blog/weshalb-du-nicht-in-spotify-editorial-playlists-kommst-warum-das-nicht-schlimm-ist/">Vorschlag an die Spotify-Redaktion</a>.</li>
+            <li><strong>Master beim Vertrieb:</strong> 4 Wochen vor dem Release, beim ersten Song also schon vor dem Startdatum. Dann reicht die Zeit für die Lieferung und den <a href="/blog/weshalb-du-nicht-in-spotify-editorial-playlists-kommst-warum-das-nicht-schlimm-ist/">Vorschlag an die Spotify-Redaktion</a>.</li>
             <li><strong>Posten:</strong> ab Montag in der Woche vor dem Release, jeden Tag ein Video, bis zwei Wochen danach. Das sind {POST_DAYS} Tage je Song.</li>
             <li><strong>Ads:</strong> ab dem Release-Freitag, mindestens 30 Tage.</li>
           </ul>
 
           <h2>Wie viele Songs brauchst du für ein Jahr?</h2>
-          <p><strong>6 bis 11 Songs füllen 12 Monate.</strong> Bei 6 Singles liegen 8 Wochen dazwischen, bei 11 sind es meistens 4. Die Tabelle gilt, wenn der erste Song schon fertig ist.</p>
+          <p><strong>7 bis 12 Songs füllen 12 Monate.</strong> Bei 7 Singles liegen fast immer 8 Wochen dazwischen, bei 12 sind es meistens 4. Die Tabelle gilt, wenn der erste Song schon fertig ist.</p>
           <div class="table-scroll" tabindex="0" role="region" aria-label="Tabelle: Anzahl der Songs, Abstand und Videotage im Jahr">
             <table>
               <thead><tr><th scope="col">Singles im Jahr</th><th scope="col">Abstand in Wochen</th><th scope="col">Tage mit Video</th></tr></thead>

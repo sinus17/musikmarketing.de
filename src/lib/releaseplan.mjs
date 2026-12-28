@@ -2,7 +2,8 @@
 const DAY = 864e5;
 export const RULES = {
   minGap: 4, maxGap: 8,          // weeks between two releases
-  lead: { fertig: 6, mix: 8, skizze: 14 }, // weeks from the start of the plan to the earliest release
+  prepare: 8,                    // weeks between today and the suggested start, used to get everything ready
+  lead: { fertig: 0, mix: 0, skizze: 6 }, // weeks from the start of the plan to the earliest release
   lastWeek: 47,                  // last release week, so that its 30 days of ads still fit into the 12 months
   master: -28, postFrom: -11, postTo: 14, adsTo: 29, // days relative to the release Friday
   days: 365,
@@ -48,14 +49,16 @@ export function makePlan(input) {
   });
   const gaps = weeks.slice(1).map((w, i) => w - weeks[i]);
   const rest = lastWeek - (weeks.at(-1) ?? 0);
-  return { start, end: addDays(start, RULES.days - 1), releases, gaps, total: songs.length, over: songs.length - releases.length, missing: releases.length && rest >= minGap ? Math.ceil(rest / maxGap) : 0 };
+  // Posting begins before the first release, so the timeline can start earlier than the plan.
+  const from = releases.length && releases[0].postFrom < start ? releases[0].postFrom : start;
+  return { start, from, end: addDays(start, RULES.days - 1), releases, gaps, total: songs.length, over: songs.length - releases.length, missing: releases.length && rest >= minGap ? Math.ceil(rest / maxGap) : 0 };
 }
 
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const range = (a, b) => (a === b ? `${a}` : `${a} bis ${b}`);
 const songsWord = (n) => (n === 1 ? '1 Song' : `${n} Songs`);
 
-export function renderSummary(p) {
+export function renderSummary(p, today) {
   if (!p.releases.length) return '<p>Trag mindestens einen Song ein, dann erscheint hier dein Plan.</p>';
   const n = p.releases.length;
   const facts = [
@@ -63,7 +66,9 @@ export function renderSummary(p) {
     ...(p.gaps.length ? [[range(Math.min(...p.gaps), Math.max(...p.gaps)), 'Wochen Abstand']] : []),
     [n * POST_DAYS, 'Tage mit Video'],
   ];
+  const [first] = p.releases;
   const notes = [
+    today && first.date >= today && first.master < today && `Für ${esc(first.title)} müsste der Master schon am ${de(first.master)} beim Vertrieb sein. Leg den Start später, wenn das nicht klappt.`,
     p.missing && `Dein Plan endet am ${de(p.releases.at(-1).date)}, danach ist noch Platz. Mit ${songsWord(p.missing)} mehr sind die 12 Monate voll.`,
     p.over && `${songsWord(p.over)} ${p.over === 1 ? 'passt' : 'passen'} bei mindestens vier Wochen Abstand nicht mehr in die 12 Monate. ${p.over === 1 ? 'Heb ihn' : 'Heb sie'} für das nächste Jahr auf oder fass Songs zu einer EP zusammen.`,
   ].filter(Boolean);
@@ -73,19 +78,20 @@ export function renderSummary(p) {
 const MONTHS = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
 export function renderTimeline(p) {
   if (!p.releases.length) return '';
-  const day = (d) => Math.round((d - p.start) / DAY);
-  const pos = (d) => `left:${(day(d) / RULES.days * 100).toFixed(3)}%`;
-  const width = (a, b) => `width:${((day(b) - day(a) + 1) / RULES.days * 100).toFixed(3)}%`;
+  const day = (d) => Math.round((d - p.from) / DAY);
+  const days = day(p.end) + 1;
+  const pos = (d) => `left:${(day(d) / days * 100).toFixed(3)}%`;
+  const width = (a, b) => `width:${((day(b) - day(a) + 1) / days * 100).toFixed(3)}%`;
   const months = [];
-  for (let d = new Date(Date.UTC(p.start.getUTCFullYear(), p.start.getUTCMonth(), 1)); d <= p.end; d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1))) {
-    const from = d < p.start ? p.start : d;
+  for (let d = new Date(Date.UTC(p.from.getUTCFullYear(), p.from.getUTCMonth(), 1)); d <= p.end; d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1))) {
+    const from = d < p.from ? p.from : d;
     const next = addDays(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1)), -1);
     const to = next > p.end ? p.end : next;
     // A few leftover days at either end are too narrow for a name.
     months.push(`<span style="${pos(from)};${width(from, to)}">${day(to) - day(from) > 13 ? `<b>${MONTHS[d.getUTCMonth()]}</b>` : ''}</span>`);
   }
   const weeks = [];
-  for (let d = addDays(p.start, (8 - p.start.getUTCDay()) % 7); d <= p.end; d = addDays(d, 7)) weeks.push(`<span style="${pos(d)}">${short(d)}</span>`);
+  for (let d = addDays(p.from, (8 - p.from.getUTCDay()) % 7); d <= p.end; d = addDays(d, 7)) weeks.push(`<span style="${pos(d)}">${short(d)}</span>`);
   return `<div class="rp-months" aria-hidden="true">${months.join('')}</div><div class="rp-weeks" aria-hidden="true">${weeks.join('')}</div>${p.releases.map((r, i) => `<div class="rp-row"><button type="button" class="rp-name" data-go="${i}"><b data-name="${i}">${esc(r.title)}</b> ${de(r.date)}</button><div class="rp-bars" aria-hidden="true"><i class="rp-post" style="${pos(r.postFrom)};${width(r.postFrom, r.postTo)}"><span>Posten ab ${short(r.postFrom)}</span></i><i class="rp-ads" style="${pos(r.date)};${width(r.date, r.adsTo)}"><span>Ads bis ${short(r.adsTo)}</span></i><i class="rp-day" style="${pos(r.date)}"></i></div></div>`).join('')}`;
 }
 

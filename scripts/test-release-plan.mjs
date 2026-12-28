@@ -14,11 +14,13 @@ for (let s = 0; s < 7; s++) for (let a = 0; a <= 14; a++) for (let b = 0; b <= 1
   must(p.gaps.every((g) => g >= 4 && g <= 8), `${id}: gap ${p.gaps}`);
   must(!p.over || 47 - (p.releases.at(-1).date - p.releases[0].date) / 6048e5 - RULES.lead[p.releases[0].kind] < 4, `${id}: room left although songs are left over (${p.gaps})`);
   must(!(p.over && p.missing), `${id}: too many and too few`);
+  if (a + b) must((p.releases[0].date - start) / 864e5 < 7, `${id}: first release later than the first Friday`);
   for (const r of p.releases) {
     must(r.date.getUTCDay() === 5, `${id}: release not on Friday`);
     must(r.postFrom.getUTCDay() === 1 && (r.date - r.postFrom) / 864e5 === 11, `${id}: posting start`);
     must((r.postTo - r.date) / 864e5 === 14, `${id}: posting end`);
     must((r.adsTo - r.date) / 864e5 + 1 === 30, `${id}: ads shorter than 30 days`);
+    must(r.postFrom >= p.from, `${id}: posting before the timeline`);
     must(r.adsTo <= p.end, `${id}: outside the 12 months`);
     must((r.date - start) / 6048e5 >= RULES.lead[r.kind], `${id}: ${r.kind} too early`);
   }

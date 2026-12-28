@@ -1,4 +1,4 @@
-import { makePlan, parseDay, iso, renderSummary, renderTimeline, renderRows, toCsv, toIcs, toContentIcs, addDays, short } from './releaseplan.mjs';
+import { makePlan, parseDay, iso, renderSummary, renderTimeline, renderRows, toCsv, toIcs, toContentIcs, addDays, short, RULES } from './releaseplan.mjs';
 import { CONTENT } from './contentplan.mjs';
 
 const $ = (id) => document.getElementById(id);
@@ -8,12 +8,14 @@ const scroll = $('rp-scroll');
 const titles = [];
 const KINDS = ['fertig', 'mix', 'skizze'];
 let plan;
+const now = new Date();
+const today = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
 
 function draw() {
   const start = parseDay(form.elements.start.value);
   if (!start) return; // date is being typed
   plan = makePlan({ start, titles, ...Object.fromEntries(KINDS.map((k) => [k, form.elements[k].value])) });
-  $('rp-summary').innerHTML = renderSummary(plan);
+  $('rp-summary').innerHTML = renderSummary(plan, today);
   line.innerHTML = renderTimeline(plan);
   $('rp-rows').innerHTML = renderRows(plan);
   $('rp-output').hidden = !plan.releases.length;
@@ -27,9 +29,8 @@ function drawContent() {
 }
 const remember = () => history.replaceState(null, '', '#' + new URLSearchParams([...KINDS.map((k) => [k, form.elements[k].value || '0']), ['start', form.elements.start.value]]));
 
-// Numbers from the address, otherwise the example starting today.
-const now = new Date();
-form.elements.start.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+// Numbers from the address, otherwise the example with eight weeks to prepare.
+form.elements.start.value = iso(addDays(today, RULES.prepare * 7));
 const saved = new URLSearchParams(location.hash.slice(1));
 for (const k of KINDS) if (/^\d{1,2}$/.test(saved.get(k) ?? '')) form.elements[k].value = Math.min(30, saved.get(k));
 if (parseDay(saved.get('start'))) form.elements.start.value = saved.get('start');
@@ -64,7 +65,7 @@ line.addEventListener('click', (e) => {
 document.querySelectorAll('[name="rp-zoom"]').forEach((radio) => radio.addEventListener('change', () => {
   // Keep the middle of the view in place. From the full year, go to the first release.
   const before = scroll.scrollWidth;
-  const middle = before > scroll.clientWidth + 1 ? (scroll.scrollLeft + scroll.clientWidth / 2) / before : (plan.releases[0].date - plan.start) / (plan.end - plan.start);
+  const middle = before > scroll.clientWidth + 1 ? (scroll.scrollLeft + scroll.clientWidth / 2) / before : (plan.releases[0].date - plan.from) / (plan.end - plan.from);
   line.dataset.zoom = radio.value;
   scroll.scrollLeft = middle * scroll.scrollWidth - scroll.clientWidth / 2;
 }));
