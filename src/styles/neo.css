@@ -28,6 +28,8 @@ body { background: var(--ground); color: var(--ink); font-family: 'Google Sans F
 :is(.video-card, .post-card, .related-card, .episode) .title { font-weight: 700; }
 .button { padding: 12px 28px; border: var(--line); border-radius: 8px; background: var(--ink); color: #fff; transition: background .12s; }
 .button:hover { background: #fff; color: var(--ink); }
+.article-body a.button { color: #fff; text-decoration: none; }
+.article-body a.button:hover { color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { :is(.video-card, .post-card, .post-row, .related-card, .episode, .podcast-tip, .button) { transition: none; } }
 .thumb, .thumb:hover { filter: none; border-bottom: var(--line); }
 .thumb .play, .episode .play { border: var(--line); background: var(--pink); }
