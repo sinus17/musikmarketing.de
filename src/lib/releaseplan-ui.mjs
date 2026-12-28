@@ -92,7 +92,7 @@ document.querySelectorAll('[data-export]').forEach((button) => button.addEventLi
 // The prompt is built from the plan as it is right now.
 const promptBox = $('rp-prompt');
 const promptText = promptBox.querySelector('textarea');
-const fillPrompt = () => (promptText.value = toAgentPrompt(plan, today, `${location.origin}${location.pathname}#${planQuery()}`));
+const fillPrompt = () => (promptText.value = toAgentPrompt(plan, today, `https://musikmarketing.de/release-plan/#${planQuery()}`));
 promptBox.addEventListener('toggle', () => { if (promptBox.open) fillPrompt(); });
 const refreshPrompt = () => { $('rp-copied').textContent = ''; if (promptBox.open && plan.releases.length) fillPrompt(); };
 form.addEventListener('input', refreshPrompt);

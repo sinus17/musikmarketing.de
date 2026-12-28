@@ -80,7 +80,7 @@ Stell danach bis zu drei eigene Fragen, wenn dir für gute Ideen noch etwas fehl
 ## Mein Plan aus dem Generator
 
 Quelle: ${url}
-Planbeginn: ${date(p.start)}. ${p.releases.length === 1 ? '1 Release' : `${p.releases.length} Releases`} in 12 Monaten.${p.over ? ` Nicht untergebracht, weil der Abstand sonst zu klein wird: ${p.over}.` : ''}
+Erstes Release ab: ${date(p.start)}. Master-Abgabe, Dreh und erste Posts liegen davor. ${p.releases.length === 1 ? '1 Release' : `${p.releases.length} Releases`} in 12 Monaten.${p.over ? ` Nicht untergebracht, weil der Abstand sonst zu klein wird: ${p.over}.` : ''}
 Titel wie „Song 1“ sind Platzhalter. Frag mich nach den echten Namen.
 
 ${releases}
@@ -90,6 +90,7 @@ ${late ? `\nAchtung: Der Master für „${first.title}“ müsste schon am ${de(
 Regeln für die Termine:
 ${list([
     'Releases immer an einem Freitag.',
+    'Fällt ein Release oder eine Abgabe auf Feiertage oder in eine Tour, schlag mir eine Verschiebung um eine Woche vor. Die Abstände müssen danach noch stimmen.',
     `Zwischen zwei Releases liegen mindestens ${RULES.minGap} und höchstens ${RULES.maxGap} Wochen.`,
     'Fertige Songs kommen zuerst, dann die fast fertigen, dann die geplanten.',
     `Der Master ist ${-RULES.master / 7} Wochen vor dem Release beim Vertrieb. Das ist ein Planwert, die Vorgabe meines Vertriebs geht vor.`,
@@ -103,9 +104,9 @@ ${list(Object.entries(KINDS).map(([k, t]) => `${k}: ${t}`))}
 
 Regeln für die Videos:
 ${list([
-    'Nie zwei Tage hintereinander dieselbe Art.',
+    'Nie zwei Tage hintereinander dieselbe Art. Der letzte Tag wiederholt das beste Video und ist davon ausgenommen.',
     'Jedes Video hat eine Idee, und der Song kommt darin früh vor.',
-    'Videos ohne Bezug zu Reaktionen drehe ich vor dem ersten Posting-Tag, am besten mehrere an einem Drehtag.',
+    'Alles, was sich vorbereiten lässt, drehe ich vor dem ersten Posting-Tag, am besten mehrere Videos an einem Drehtag. Erst nach dem Release entstehen Videos zu Reaktionen, Kommentaren und zum ersten Tag. Markier sie im Kalender.',
     'Wer im Video zu sehen ist, muss vorher zustimmen.',
     'Die Beispiele sind Videos anderer Artists. Nutze nur das Prinzip und übernimm weder Texte noch Bilder.',
   ])}
