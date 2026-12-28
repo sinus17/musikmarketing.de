@@ -1,5 +1,6 @@
 # Only real 301s, single hop. Old routes of the former single-page app.
-/blog/musikmarketing-tipps    /    301
+/blog/musikmarketing-tipps    /blog/musikmarketing-strategie-5-schritt-plan/    301
+/blog/musikmarketing-tipps/    /blog/musikmarketing-strategie-5-schritt-plan/    301
 /ultimativer-leitfaden        /    301
 /blog/musik-bekannt    /blog/musikmarketing-strategie-5-schritt-plan/    301
 /blog/musik-bekannt/    /blog/musikmarketing-strategie-5-schritt-plan/    301
