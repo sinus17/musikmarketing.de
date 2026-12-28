@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 // Runs the release plan generator through every mix of songs and checks Philipp's rules.
 import { CONTENT, PHASES } from '../src/lib/contentplan.mjs';
+import { toAgentPrompt } from '../src/lib/agentprompt.mjs';
 import { makePlan, addDays, parseDay, iso, toIcs, toContentIcs, POST_DAYS, toCsv, renderTimeline, renderRows, RULES } from '../src/lib/releaseplan.mjs';
 const bad = new Set();
 const must = (ok, msg) => { if (!ok) bad.add(msg); };
@@ -38,6 +39,12 @@ must(CONTENT.every((c) => c.day === RULES.postTo || c.examples.length >= 2), 'da
 const shots = CONTENT.flatMap((c) => c.examples.map((v) => v.image));
 must(new Set(shots).size === shots.length && shots.every((s) => existsSync(new URL(`../public${s}`, import.meta.url))), 'example video used twice or without picture');
 must(CONTENT.every((c) => PHASES.filter((w) => c.day >= w.from && c.day <= w.to).length === 1), 'content day in no week or in two');
+for (const [fertig, titles] of [[1, ['Nachtfahrt']], [12, []]]) {
+  const plan = makePlan({ start: parseDay('2027-02-22'), fertig, mix: 0, skizze: 0, titles });
+  const prompt = toAgentPrompt(plan, parseDay('2026-12-28'));
+  must(plan.releases.every((r) => prompt.includes(`„${r.title}“ (`)) && CONTENT.every((c) => prompt.includes(c.idea)) && prompt.includes('Fr, 26.02.2027 (RELEASE)'), 'agent prompt misses songs, ideas or dates');
+  must(!/undefined|NaN|\[object|null/.test(prompt) && !/[\u2013\u2014\u200b\u00a0]/.test(prompt) && prompt.length < 19000, `agent prompt broken or too long (${prompt.length})`);
+}
 const videos = toContentIcs(p, CONTENT);
 must((videos.match(/BEGIN:VEVENT/g) ?? []).length === POST_DAYS && videos.split('\r\n').every((l) => new TextEncoder().encode(l).length <= 75), 'content calendar');
 must(!parseDay('2027-02-30') && !parseDay(''), 'invalid date accepted');

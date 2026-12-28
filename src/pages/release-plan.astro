@@ -4,7 +4,7 @@ import { breadcrumbs, publisher, formatDate, abs, REVISED, AUTHOR, AUTHOR_PATH }
 import { makePlan, parseDay, renderSummary, renderTimeline, renderRows, addDays, short, POST_DAYS } from '../lib/releaseplan.mjs';
 import { CONTENT, PHASES, LIBRARY } from '../lib/contentplan.mjs';
 const path = '/release-plan/';
-const description = 'Trag ein, wie viele Songs fertig, fast fertig oder geplant sind. Der Generator macht daraus deinen Release-Plan für 12 Monate, kostenlos, ohne Anmeldung.';
+const description = 'Plane deine Musik-Releases für 12 Monate: Der kostenlose Generator macht aus deinen Songs einen Release-Kalender mit Terminen und Content-Plan.';
 // Example shown until the browser has calculated the visitor's own plan.
 const example = { fertig: 3, mix: 2, skizze: 5 };
 const start = '2027-02-22';
@@ -30,20 +30,20 @@ const fields = [
 ];
 ---
 <Base
-  title="Release-Plan erstellen: Generator für 12 Monate"
+  title="Release-Plan für Musiker erstellen: kostenloser Generator"
   description={description}
   path={path}
   jsonLd={[
     breadcrumbs(['Release-Plan', path]),
-    { '@type': 'WebApplication', name: 'Release-Plan-Generator', url: abs(path), description, inLanguage: 'de', applicationCategory: 'BusinessApplication', operatingSystem: 'Web', offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' }, dateModified: REVISED.releasePlan.toISOString(), publisher },
+    { '@type': 'WebApplication', name: 'Release-Plan-Generator für Musiker', url: abs(path), description, inLanguage: 'de', applicationCategory: 'BusinessApplication', operatingSystem: 'Web', offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' }, dateModified: REVISED.releasePlan.toISOString(), publisher },
   ]}
 >
   <div class="page article-page rp">
     <article class="container">
-      <h1>Release-Plan erstellen: dein Jahr in Singles</h1>
+      <h1>Release-Plan für Musiker: Singles für 12 Monate planen</h1>
       <p class="meta"><span>Aktualisiert am {formatDate(REVISED.releasePlan)}</span> <span aria-hidden="true">•</span> <a href={AUTHOR_PATH}>{AUTHOR}</a></p>
       <div class="article-body">
-        <p class="rp-lead">Trag ein, wie viele Songs du hast. Der Generator verteilt sie auf <strong>12 Monate, mit 4 bis 8 Wochen Abstand</strong>, und sagt dir zu jedem Release, wann du abgibst, postest und Anzeigen schaltest.</p>
+        <p class="rp-lead">Mit dem kostenlosen Generator planst du deine Musik-Releases für ein ganzes Jahr. Trag ein, wie viele Songs du hast. Er verteilt sie auf <strong>12 Monate, mit 4 bis 8 Wochen Abstand</strong>, und zeigt dir im Release-Kalender, wann du abgibst, postest und Anzeigen schaltest. Ohne Anmeldung.</p>
 
         <form class="rp-form" id="rp-form">
           {fields.map((f) => (
@@ -63,7 +63,7 @@ const fields = [
         </form>
 
         <section class="rp-result" aria-labelledby="rp-title">
-          <h2 id="rp-title">Dein Release-Plan</h2>
+          <h2 id="rp-title">Dein Release-Kalender</h2>
           <div id="rp-summary" aria-live="polite" set:html={renderSummary(plan)} />
           <div id="rp-output">
             <div class="rp-bar">
@@ -90,7 +90,7 @@ const fields = [
             <p class="rp-hint">Die Songtitel kannst du in der Tabelle überschreiben. Ist die Zeitleiste vergrößert, springst du mit einem Tipp auf den Songnamen zu seinen Terminen. Deine Eingaben bleiben in deinem Browser. Anzahl und Startdatum stehen in der Adresszeile: Speicherst du die Seite als Lesezeichen, ist der Plan wieder da, die Titel musst du neu eintragen.</p>
 
             <section class="rp-content" aria-labelledby="rp-content-title">
-              <h2 id="rp-content-title">Content-Plan für dein erstes Release</h2>
+              <h2 id="rp-content-title">Content-Plan für Musiker: {POST_DAYS} Video-Ideen für dein erstes Release</h2>
               <p>Ein Beispiel für <strong id="rp-first">{first.title}</strong>: {POST_DAYS} Tage, jeden Tag ein Video. Die Bilder stammen aus echten Videos anderer Artists. Tipp auf einen Tag, dann siehst du die Idee dahinter und weitere Beispiele. Was nicht zu dir passt, tauschst du aus.</p>
               <ul class="rp-legend rp-kinds">{Object.keys(ICONS).slice(0, 4).map((k) => <li class={kindClass(k)}><Fragment set:html={icon(k)} />{k}</li>)}</ul>
               <div class="rp-cal" id="rp-cal">
@@ -134,14 +134,18 @@ const fields = [
               </div>
               <div class="rp-actions">
                 <button type="button" class="button" data-export="content">Videos in den Kalender (.ics)</button>
+                <button type="button" class="button rp-ai" id="rp-copy">Prompt für KI-Agent kopieren</button>
               </div>
+              <p class="rp-copied" id="rp-copied" role="status"></p>
+              <p class="rp-hint">Mit dem Prompt baut dir ein KI-Agent wie Claude, ChatGPT oder Gemini deinen eigenen Plan. Er enthält deine Songs und Termine, die Regeln und den Beispielkalender. Der Agent stellt dir zuerst Fragen zu Song, Publikum, Zeit und Budget. Was du dort eingibst, geht an den Anbieter, den du nutzt.</p>
+              <details class="rp-prompt" id="rp-prompt"><summary>Prompt ansehen</summary><textarea readonly rows="16" aria-label="Prompt für KI-Agent"></textarea></details>
               <p class="rp-hint">Die Formate stammen aus den <a href={LIBRARY} target="_blank" rel="noopener">kostenlosen Content-Ideen von SwipeUp</a>. SwipeUp gehört mir (Philipp Lützenburger). Die Beispielvideos sind in der Library von SwipeUp gesammelt, die Rechte liegen bei den genannten Accounts. Ein Klick öffnet das Video dort. Die Verteilung auf die Tage ist unser Vorschlag.</p>
             </section>
           </div>
         </section>
 
         <div class="rp-text">
-          <h2>So rechnet der Generator</h2>
+          <h2>So entsteht dein Release-Plan</h2>
           <ul>
             <li><strong>Reihenfolge:</strong> erst die fertigen Songs, dann die fast fertigen, dann die geplanten. So gewinnst du Zeit für alles, was noch nicht steht.</li>
             <li><strong>Erstes Release:</strong> am ersten Freitag ab dem Startdatum. Vorgeschlagen ist ein Start in 8 Wochen. Bis dahin sind Mix, Master und die ersten Videos fertig. Hast du nur Skizzen, kommt der erste Song 6 Wochen später. Das sind Planwerte, dein Studio kann schneller oder langsamer sein.</li>
@@ -151,8 +155,11 @@ const fields = [
             <li><strong>Ads:</strong> ab dem Release-Freitag, mindestens 30 Tage.</li>
           </ul>
 
-          <h2>Wie viele Songs brauchst du für ein Jahr?</h2>
-          <p><strong>7 bis 12 Songs füllen 12 Monate.</strong> Bei 7 Singles liegen fast immer 8 Wochen dazwischen, bei 12 sind es meistens 4. Die Tabelle gilt, wenn der erste Song schon fertig ist.</p>
+          <h2>Wie weit im Voraus solltest du einen Release planen?</h2>
+          <p><strong>Rechne mit 8 Wochen Vorbereitung.</strong> 4 Wochen vor dem Release liegt der fertige Master beim Vertrieb, ab Montag in der Woche davor postest du täglich. Vorher brauchst du Zeit für Mix, Master, Cover und die ersten Videos. Ist der Song schon gemastert, kann es schneller gehen.</p>
+
+          <h2>Wie oft solltest du Musik veröffentlichen?</h2>
+          <p><strong>Alle 4 bis 8 Wochen eine Single. Dafür brauchst du 7 bis 12 Songs im Jahr.</strong> Bei 7 Singles liegen fast immer 8 Wochen dazwischen, bei 12 sind es meistens 4. Die Tabelle gilt, wenn der erste Song schon fertig ist.</p>
           <div class="table-scroll" tabindex="0" role="region" aria-label="Tabelle: Anzahl der Songs, Abstand und Videotage im Jahr">
             <table>
               <thead><tr><th scope="col">Singles im Jahr</th><th scope="col">Abstand in Wochen</th><th scope="col">Tage mit Video</th></tr></thead>
@@ -161,7 +168,7 @@ const fields = [
           </div>
           <p>Ich plane alle vier bis sechs Wochen eine Single, auch wenn am Ende ein Album daraus wird (<a href="https://www.youtube.com/watch?v=Qwb08LqxoRI&t=1480s" target="_blank" rel="noopener noreferrer">Video, 24:40</a>). Schaffst du die Videos dafür nicht, nimm lieber 8 Wochen Abstand als halbe Kampagnen.</p>
 
-          <h2>Was machst du in jeder Phase?</h2>
+          <h2>Was machst du vor, während und nach dem Release?</h2>
           <h3>Vor dem Release</h3>
           <p>Dreh die Videos, bevor du zu posten beginnst. Nur Videos, die auf Reaktionen eingehen, entstehen erst nach dem Release. Was in gute Videos gehört, steht unter <a href="/content-fuer-musiker/">Content für Musiker</a>. Damit andere deinen Song in ihren Videos nutzen können, muss er rechtzeitig in die <a href="/blog/eigene-musik-auf-instagram-und-tiktok-hochladen/">Musikbibliothek von Instagram und TikTok</a>.</p>
           <h3>Ab dem Release-Freitag</h3>
