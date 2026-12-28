@@ -305,10 +305,10 @@ check('404 page, no /admin, no SPA fallback', [
 
 // 12. No AI tells (same groups as Philipp's app Unmark): dashes used as punctuation, invisible characters, look-alike letters, stock phrases.
 const TELLS = {
-  Gedankenstrich: /—|\s–\s/g,
+  Gedankenstrich: /—|\s–\s|\d–\d/g,
   'unsichtbares Zeichen': /[\u00ad\u061c\u115f\u1160\u180e\u200b-\u200f\u2028-\u202e\u2060-\u206f\u2800\u3164\ufe00-\ufe0f\ufeff]|[\u{e0000}-\u{e01ef}]/gu,
   'falscher Buchstabe': /(?=\p{L}*\p{Script=Latin})(?=\p{L}*[\p{Script=Cyrillic}\p{Script=Greek}])\p{L}+|[\uff01-\uff5e]|[\u{1d400}-\u{1d7ff}]/gu,
-  Floskel: /in der heutigen (schnelllebigen|digitalen)|in einer welt, in der|es ist wichtig zu (beachten|erwähnen|betonen)|es sei (angemerkt|erwähnt)|spielt eine (entscheidende|zentrale|wesentliche) rolle|eintauchen|auf das nächste level|auf die nächste stufe|game.?changer|nahtlos|maßgeschneidert|ganzheitlich|bahnbrechend|des weiteren|zusammenfassend lässt|abschließend lässt|volle[sn]? potenzial|potenzial (voll )?(ausschöpfen|entfalten)|ständig (wandelnd|verändernd)|dreh- und angelpunkt|facettenreich/gi,
+  Floskel: /in der heutigen (schnelllebigen|digitalen)|in einer welt, in der|es ist wichtig zu (beachten|erwähnen|betonen)|es sei (angemerkt|erwähnt)|spielt eine (entscheidende|zentrale|wesentliche) rolle|eintauchen|auf das nächste level|auf die nächste stufe|game.?changer|nahtlos|maßgeschneidert|ganzheitlich|bahnbrechend|des weiteren|zusammenfassend|abschließend lässt|volle[sn]? potenzial|potenzial (voll )?(ausschöpfen|entfalten)|ständig (wandelnd|verändernd)|dreh- und angelpunkt|facettenreich/gi,
 };
 // Real names of other people's works keep their spelling.
 const NAMES = ['„23:59 – Der Musikbusiness Podcast“'];
