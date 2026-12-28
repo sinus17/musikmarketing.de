@@ -12,6 +12,7 @@ export const GET: APIRoute = async () => {
     ['/blog/', newest],
     ...(await getCollection('hubs')).map((h): [string, Date] => [`/${h.id}/`, lastChange(h)]),
     ...posts.map((p): [string, Date] => [postUrl(p), lastChange(p)]),
+    ['/release-plan/', REVISED.releasePlan],
     ['/podcast/', new Date(episodes[0].publishedAt)],
     ['/ueber-philipp-luetzenburger/'],
     ['/methodik/'],

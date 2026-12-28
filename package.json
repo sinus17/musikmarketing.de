@@ -10,7 +10,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "test": "node scripts/test-dist.mjs",
+    "test": "node scripts/test-release-plan.mjs && node scripts/test-dist.mjs",
     "import:posts": "node scripts/import-posts.mjs",
     "import:videos": "node scripts/import-videos.mjs",
     "import:podcast": "node scripts/import-podcast.mjs"

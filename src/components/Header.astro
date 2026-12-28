@@ -22,6 +22,7 @@ const ext = (e?: boolean) => (e ? { target: '_blank', rel: 'noopener noreferrer'
         </div>
       </div>
       <a class="nav-link" href="/meta-ads-fuer-musiker/">Meta Ads</a>
+      <a class="nav-link" href="/release-plan/">Release-Plan</a>
       <a class="nav-link" href="/blog/">Blog</a>
     </nav>
     <details class="nav-mobile">
@@ -33,6 +34,7 @@ const ext = (e?: boolean) => (e ? { target: '_blank', rel: 'noopener noreferrer'
         <span>Agentur</span>
         {agentur.map((i) => <a class="sub" href={i.href} {...ext(i.external)}>{i.label}</a>)}
         <a href="/meta-ads-fuer-musiker/">Meta Ads</a>
+        <a href="/release-plan/">Release-Plan</a>
         <a href="/blog/">Blog</a>
       </nav>
     </details>

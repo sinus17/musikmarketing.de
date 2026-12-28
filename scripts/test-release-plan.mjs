@@ -1,0 +1,32 @@
+// Runs the release plan generator through every mix of songs and checks Philipp's rules.
+import { makePlan, addDays, parseDay, iso, toIcs, toCsv, renderTimeline, renderRows, RULES } from '../src/lib/releaseplan.mjs';
+const bad = new Set();
+const must = (ok, msg) => { if (!ok) bad.add(msg); };
+let n = 0;
+for (let s = 0; s < 7; s++) for (let a = 0; a <= 14; a++) for (let b = 0; b <= 14; b++) for (let c = 0; c <= 14; c++) {
+  const start = addDays(parseDay('2027-12-27'), s);
+  const p = makePlan({ start, fertig: a, mix: b, skizze: c });
+  const id = `${iso(start)} ${a}/${b}/${c}`;
+  n++;
+  must(p.releases.length + p.over === a + b + c, `${id}: songs lost`);
+  must((a + b + c === 0) === (p.releases.length === 0), `${id}: empty plan`);
+  must(p.gaps.every((g) => g >= 4 && g <= 8), `${id}: gap ${p.gaps}`);
+  must(!p.over || 47 - (p.releases.at(-1).date - p.releases[0].date) / 6048e5 - RULES.lead[p.releases[0].kind] < 4, `${id}: room left although songs are left over (${p.gaps})`);
+  must(!(p.over && p.missing), `${id}: too many and too few`);
+  for (const r of p.releases) {
+    must(r.date.getUTCDay() === 5, `${id}: release not on Friday`);
+    must(r.postFrom.getUTCDay() === 1 && (r.date - r.postFrom) / 864e5 === 11, `${id}: posting start`);
+    must((r.postTo - r.date) / 864e5 === 14, `${id}: posting end`);
+    must((r.adsTo - r.date) / 864e5 + 1 === 30, `${id}: ads shorter than 30 days`);
+    must(r.adsTo <= p.end, `${id}: outside the 12 months`);
+    must((r.date - start) / 6048e5 >= RULES.lead[r.kind], `${id}: ${r.kind} too early`);
+  }
+}
+const p = makePlan({ start: parseDay('2027-01-04'), fertig: 2, mix: 1, skizze: 1, titles: ['<img src=x onerror=1>"; Größe, ja', 'Ä'.repeat(60)] });
+must(!/<img/.test(renderTimeline(p) + renderRows(p)), 'title is not escaped');
+must(toIcs(p).split('\r\n').every((l) => new TextEncoder().encode(l).length <= 75), 'calendar line too long');
+must((toIcs(p).match(/BEGIN:VEVENT/g) ?? []).length === 16, 'calendar events');
+must(toCsv(p).trim().split('\r\n').length === 5, 'csv rows');
+must(!parseDay('2027-02-30') && !parseDay(''), 'invalid date accepted');
+console.log(bad.size ? `FAIL release plan (${bad.size})\n     ${[...bad].slice(0, 8).join('\n     ')}` : `ok   release plan rules hold for ${n} inputs`);
+process.exit(bad.size ? 1 : 0);
