@@ -6,6 +6,7 @@ const TEXT: Record<string, [string, string]> = {
   'beste-linkfire-hypeddit-feature-fm-alternativen-2026': ['Smart-|links', 'Tools im Vergleich'],
   'clipping-musikmarketing': ['Clipping', 'Song mit Clips promoten'],
   'die-4-haeufigsten-fehler-beim-capcut-export-so-klappt-das-exportieren-deiner-social-media-videos': ['CapCut|Export', '4 Fehler'],
+  'eigene-musik-auf-instagram-und-tiktok-hochladen': ['Dein|Sound', 'Auf Instagram und TikTok'],
   'hypeddit-alternative-song-so': ['Hypeddit', 'Alternative gesucht?'],
   'instagram-reels-musik-promotion-strategie': ['Reels|Promo', 'Für Musiker'],
   'intellijend-alternative-song-so': ['Intellijend', 'Alternative gesucht?'],
