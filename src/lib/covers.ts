@@ -10,6 +10,7 @@ const TEXT: Record<string, [string, string]> = {
   'hypeddit-alternative-song-so': ['Hypeddit', 'Alternative gesucht?'],
   'instagram-reels-musik-promotion-strategie': ['Reels|Promo', 'Für Musiker'],
   'intellijend-alternative-song-so': ['Intellijend', 'Alternative gesucht?'],
+  'ki-musik-veroeffentlichen': ['KI-|Musik', 'Veröffentlichen, GEMA, Geld'],
   'linkfire-alternative-song-so': ['Linkfire', 'Alternative gesucht?'],
   'musik-marketing-tools-2026': ['Tool-|Stack', 'Für Independent Artists'],
   'musikmarketing-budget-roi': ['Was|kostet’s?', 'Budget und Aufteilung'],
