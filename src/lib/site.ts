@@ -76,7 +76,7 @@ export const HUBS: { path: string; label: string; area?: string; articles: strin
   path: '/musik-verkaufen/',
   label: 'Musik verkaufen',
   area: 'Verkauf',
-  articles: ['mehr-tickets-verkaufen-mit-meta-ads-touren-konzerte-und-festivals'],
+  articles: ['distrokid-erfahrungen-preise-alternativen', 'mehr-tickets-verkaufen-mit-meta-ads-touren-konzerte-und-festivals'],
 }, {
   path: '/musikmarketing-kennzahlen/',
   label: 'Musikmarketing-Kennzahlen',
