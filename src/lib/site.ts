@@ -33,7 +33,7 @@ export const HUBS: { path: string; label: string; area?: string; articles: strin
   path: '/meta-ads-fuer-musiker/',
   label: 'Meta Ads für Musiker',
   articles: [
-    'die-beste-meta-ads-strategie-fuer-spotify-musik-ads-2026',
+    'die-beste-meta-ads-strategie-fuer-spotify-musik-ads-2027',
     'die-besten-platzierungen-einstellungen-fuer-meta-ads-fuer-spotify',
     'meta-verbrennt-dein-wertvolles-budget-fuer-deine-release-kam',
     'musikmarketing-budget-roi',
@@ -43,7 +43,7 @@ export const HUBS: { path: string; label: string; area?: string; articles: strin
   path: '/kuenstlerprofil/',
   label: 'Künstlerprofil',
   area: 'Musik und Profil',
-  articles: ['spotify-gruener-haken', 'eigene-musik-auf-instagram-und-tiktok-hochladen', 'ki-musik-veroeffentlichen', 'instagram-reels-musik-promotion-strategie', 'tiktok-fuer-musiker-guide-2026'],
+  articles: ['spotify-gruener-haken', 'eigene-musik-auf-instagram-und-tiktok-hochladen', 'ki-musik-veroeffentlichen', 'instagram-reels-musik-promotion-strategie', 'tiktok-fuer-musiker-guide-2027'],
 }, {
   path: '/content-fuer-musiker/',
   label: 'Content für Musiker',
@@ -52,7 +52,7 @@ export const HUBS: { path: string; label: string; area?: string; articles: strin
     'was-ist-eine-hook-so-funktionieren-hooks-fuer-musik-content-auf-social-media',
     'clipping-musikmarketing',
     'instagram-reels-musik-promotion-strategie',
-    'tiktok-fuer-musiker-guide-2026',
+    'tiktok-fuer-musiker-guide-2027',
     'youtube-shorts-musik',
     'tiktok-geofencing-warum-du-als-deutscher-artist-keinen-content-auf-englisch-machen-solltest',
     'die-4-haeufigsten-fehler-beim-capcut-export-so-klappt-das-exportieren-deiner-social-media-videos',
@@ -71,7 +71,7 @@ export const HUBS: { path: string; label: string; area?: string; articles: strin
   path: '/fanbase-aufbauen/',
   label: 'Fanbase aufbauen',
   area: 'Fanbindung',
-  articles: ['wie-du-10k-spotify-pre-saves-sammelst-neue-strategie-2026'],
+  articles: ['wie-du-10k-spotify-pre-saves-sammelst-neue-strategie-2027'],
 }, {
   path: '/musik-verkaufen/',
   label: 'Musik verkaufen',
@@ -82,7 +82,7 @@ export const HUBS: { path: string; label: string; area?: string; articles: strin
   label: 'Musikmarketing-Kennzahlen',
   area: 'Messung',
   articles: [
-    'spotify-algorithmus-2026',
+    'spotify-algorithmus-2027',
     'spotify-entfernt-popularity-index-spotify-popularity-score',
   ],
 }];
@@ -150,7 +150,7 @@ export const breadcrumbs = (...items: [string, string][]) => ({
 
 // Last real change of pages without front matter. Shown on the page, in the structured data and in the sitemap.
 export const REVISED = {
-  home: new Date('2026-12-23T12:00:00Z'),
-  agency: new Date('2026-12-28T12:00:00Z'),
+  home: new Date('2027-01-02T12:00:00Z'),
+  agency: new Date('2027-01-02T12:00:00Z'),
   releasePlan: new Date('2026-12-28T12:00:00Z'),
 };
