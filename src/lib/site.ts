@@ -43,7 +43,7 @@ export const HUBS: { path: string; label: string; area?: string; articles: strin
   path: '/kuenstlerprofil/',
   label: 'Künstlerprofil',
   area: 'Musik und Profil',
-  articles: ['spotify-gruener-haken', 'eigene-musik-auf-instagram-und-tiktok-hochladen', 'ki-musik-veroeffentlichen', 'instagram-reels-musik-promotion-strategie', 'tiktok-fuer-musiker-guide-2027'],
+  articles: ['spotify-gruener-haken', 'spotify-songtexte-hinzufuegen', 'eigene-musik-auf-instagram-und-tiktok-hochladen', 'ki-musik-veroeffentlichen', 'instagram-reels-musik-promotion-strategie', 'tiktok-fuer-musiker-guide-2027'],
 }, {
   path: '/content-fuer-musiker/',
   label: 'Content für Musiker',

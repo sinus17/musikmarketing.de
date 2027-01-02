@@ -7,6 +7,7 @@ const TEXT: Record<string, [string, string]> = {
   'clipping-musikmarketing': ['Clipping', 'Song mit Clips promoten'],
   'die-4-haeufigsten-fehler-beim-capcut-export-so-klappt-das-exportieren-deiner-social-media-videos': ['CapCut|Export', '4 Fehler'],
   'distrokid-erfahrungen-preise-alternativen': ['Distro-|Kid', 'Preise, Kündigung, Alternativen'],
+  'spotify-songtexte-hinzufuegen': ['Songtexte|bei Spotify', 'Anleitung mit Musixmatch'],
   'eigene-musik-auf-instagram-und-tiktok-hochladen': ['Dein|Sound', 'Auf Instagram und TikTok'],
   'hypeddit-alternative-song-so': ['Hypeddit', 'Alternative gesucht?'],
   'instagram-reels-musik-promotion-strategie': ['Reels|Promo', 'Für Musiker'],
