@@ -100,7 +100,7 @@ check('no article body links to itself', articles.flatMap(([p, d]) =>
 const bodyOf = (slug) => pages.get(`/blog/${slug}/`)?.querySelector('.article-body');
 const oneLine = (n) => (n?.textContent ?? '').replace(/\s+/g, ' ');
 check('ToneDen is shown as closed', [
-  ...(/ToneDen wurde am 1\. Dezember 2026 eingestellt/.test(oneLine(bodyOf('beste-linkfire-hypeddit-feature-fm-alternativen-2026'))) ? [] : ['comparison: closing missing']),
+  ...(/ToneDen wurde am 1\. Dezember 2026 eingestellt/.test(oneLine(bodyOf('beste-linkfire-hypeddit-feature-fm-alternativen-2027'))) ? [] : ['comparison: closing missing']),
   ...[...pages].filter(([, d]) => d.querySelector('a[href*="toneden.io"]')).map(([p]) => `${p}: links to toneden.io`),
   ...(/ToneDen wurde am 1\. Dezember 2026 eingestellt/.test(oneLine(bodyOf('toneden-alternative-song-so'))) ? [] : ['ToneDen article: closing missing']),
 ]);
@@ -169,7 +169,7 @@ check('every date in structured data has a time and a time zone', [...pages].fla
 
 // No video of ours covers this topic.
 const NO_VIDEO = new Set([
-  '/blog/rokk-vs-spotify-streaming-strategien-2026/',
+  '/blog/rokk-vs-spotify-streaming-strategien-2027/',
   '/blog/die-4-haeufigsten-fehler-beim-capcut-export-so-klappt-das-exportieren-deiner-social-media-videos/',
 ]);
 

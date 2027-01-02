@@ -101,7 +101,7 @@ for (const p of posts) {
 // Links in the hand-ported static page bodies (changed once during the port).
 const staticRows = [
   ['/', '/blog/was-ist-musikmarketing', '/blog/was-ist-musikmarketing/', 'auf direkte 200-URL gesetzt (5x)', ''],
-  ['/', '/blog/die-beste-meta-ads-strategie-fuer-spotify-musik-ads-2026', '/blog/die-beste-meta-ads-strategie-fuer-spotify-musik-ads-2026/', 'auf direkte 200-URL gesetzt', ''],
+  ['/', '/blog/die-beste-meta-ads-strategie-fuer-spotify-musik-ads-2026', '/blog/die-beste-meta-ads-strategie-fuer-spotify-musik-ads-2027/', 'auf direkte 200-URL gesetzt', ''],
   ['/', '/blog/song-so-review', '/blog/song-so-review-smartlinks-landingpages-artists-labels/', 'Zielartikel fehlt, naechstliegender Artikel', ''],
   ['/', '/blog/musikmarketing-ultimate-guide', '/blog/musikmarketing-2026-kompletter-leitfaden/', 'Zielartikel fehlt, naechstliegender Artikel', 'Musikmarketing Ultimate Guide'],
 ];
